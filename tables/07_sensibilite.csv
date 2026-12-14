@@ -1,0 +1,11 @@
+variante,indicateur,p
+"Référence (poids withinwt_hh, « ne sait pas » = non)",bank,0.20934994623060815
+Sans les « ne sait pas » et refus,bank,0.21390408783606008
+Poids de ZD (withinwt_ea),bank,0.1920682454494686
+Sans pondération,bank,0.19166666666666668
+Poids de ZD (withinwt_ea),mm,0.7444327719446104
+Sans pondération,mm,0.7391666666666666
+"Référence (poids withinwt_hh, « ne sait pas » = non)",mm,0.7339703804797165
+Poids de ZD (withinwt_ea),aucun,0.23932960510114176
+Sans pondération,aucun,0.24333333333333335
+"Référence (poids withinwt_hh, « ne sait pas » = non)",aucun,0.24808597288487627

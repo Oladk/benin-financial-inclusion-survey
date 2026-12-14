@@ -1,0 +1,29 @@
+annee,variable_source,variable_analyse,libelle,codes
+2024,RESPNO,respno,Numéro du répondant,
+2024,REGION,region,Région,100 = ALIBORI; 101 = ATACORA; 102 = ATLANTIQUE; 103 = BORGOU; 104 = COLLINES; 105 = COUFFO; 106 = DONGA; 107 = LITTORAL; 108 = MONO; 109 = OUEME; 110 = PLATEAU; 111 = ZOU
+2024,URBRUR,milieu,Type de milieu: Urbain ou rural,1 = Urbain; 2 = Rural
+2024,Q101,sexe,Q101. Sexe du Répondant,1 = Homme; 2 = Femme
+2024,Q1,"age, age_groupe",Q1. Age,998 = A refusé; 999 = Ne sait pas
+2024,withinwt_hh,w,Facteur de pondération nationale (nouveau),
+2024,withinwt_ea,w_zd,Facteur de pondération nationale,
+2024,EA_FAC_F,banque_dans_zd,EA-FAC-F. Banque / microfinance dans la ZD,0 = Non; 1 = Oui; 9 = Ne peut déterminer
+2024,Q90E,bank,Q90e. Possède compte bancaire,0 = Personne dans le ménage n’en possède; 1 = Quelqu’un d’autre dans le ménage en possède; 2 = Oui (en possède personnellement); 8 = Refuse de répondre; 9 = Ne sait pas
+2024,Q90F,phone,Q90f. Possède téléphone portable,0 = Personne dans le ménage n’en possède; 1 = Quelqu’un d’autre dans le ménage en possède; 2 = Oui (en possède personnellement); 8 = Refuse de répondre; 9 = Ne sait pas
+2024,Q96,instruction,Q96. Niveau d'instruction du répondant,0 = Pas d’enseignement formel; 1 = Enseignement informel seulement (y compris enseignement coranique); 2 = Enseignement primaire inachevé; 3 = Enseignement primaire achevé; 4 = Enseignement secondaire / lycée inachevé; 5 = Enseignement secondaire / lycée achevé; 6 = Qualifications post-secondaires autres qu’universitaires (certificat ou diplôme d'école polytechnique); 7 = Université inachevée; 8 = Université achevée; 9 = Post-universitaire; 98 = Refuse de répondre; 99 = Ne sait pas
+2024,Q94B,activite,Q94b. Emploi principale du répondant,"0 = N’a jamais eu d’emploi; 1 = Elève/étudiant; 2 = Femme au ménage; 3 = Agriculture/ferme/pêche/foresterie; 4 = Commerçant/marchand ambulant/vendeur; 5 = Détaillant/boutiquier; 6 = Travailleur non qualifié (ex. nettoyeur, ouvrier, femme de ménage, aide domestique, fabricant non qualifié); 7 = Artisan ou travailleur qualifié (ex. métiers comme électricien, mécanicien, machiniste, ou fabricant qualifié); 8 = Employé de bureau ou secrétaire; 9 = Superviseur/Contre-maître/dirigeant; 10 = Services de sécurité (police, gendarmerie, armée, sécurité privée); 11 = Professionnel de classe moyenne (ex, "
+2024,Q7E,manque_argent,Q7e. Fréquence de manque de revenus en espèces,0 = Jamais; 1 = Juste 1 ou 2 fois; 2 = Quelques fois; 3 = Plusieurs fois; 4 = Toujours; 8 = Refuse de répondre; 9 = Ne sait pas
+2024,Q90G,"mm, au_moins_un, aucun, les_deux, mm_seul",Q90g. Possède compte d’argent mobile,0 = Personne dans le ménage n’en possède; 1 = Quelqu’un d’autre dans le ménage en possède; 2 = Oui (en possède personnellement); 8 = Refuse de répondre; 9 = Ne sait pas
+2024,Q90H,internet_tel,Q90h. Téléphone a un accès à l’Internet,0 = Non (N’a pas accès à l’Internet); 1 = Oui (A accès à l’Internet); 7 = Non applicable; 8 = Refuse de répondre; 9 = Ne sait pas
+2022,RESPNO,respno,Numéro du répondant,
+2022,REGION,region,Région,100 = ALIBORI; 101 = ATACORA; 102 = ATLANTIQUE; 103 = BORGOU; 104 = COLLINES; 105 = COUFFO; 106 = DONGA; 107 = LITTORAL; 108 = MONO; 109 = OUÉMÉ; 110 = PLATEAU; 111 = ZOU
+2022,URBRUR,milieu,Type de milieu: Urbain ou Rural,1 = Urbain; 2 = Rural
+2022,Q101,sexe,Q101.  Sexe du répondant,1 = Homme; 2 = Femme
+2022,Q1,"age, age_groupe",Q1. Age,998 = A refusé; 999 = Ne sait pas
+2022,withinwt_hh,w,Facteur de pondération nationale (nouveau),
+2022,withinwt_ea,w_zd,Facteur de pondération nationale,
+2022,EA_FAC_F,banque_dans_zd,EA-FAC-F. Banque / microfinance dans la ZD,0 = Non; 1 = Oui; 9 = Ne peut déterminer
+2022,Q90E,bank,Q90e. Possède compte bancaire,0 = Non. Personne dans le ménage n’en possède; 1 = Quelqu’un d’autre dans le ménage en possède; 2 = Oui (en possède personnellement); 8 = A refusé; 9 = Ne sait pas
+2022,Q90F,phone,Q90f. Possède téléphone portable,0 = Non. Personne dans le ménage n’en possède; 1 = Quelqu’un d’autre dans le ménage en possède; 2 = Oui (en possède personnellement); 8 = A refusé; 9 = Ne sait pas
+2022,Q94,instruction,Q94. Niveau d'instruction du répondant,0 = Pas d’enseignement formel; 1 = Enseignement informel seulement  (y compris enseignement coranique ); 2 = Enseignement primaire inachevé; 3 = Enseignement primaire achevé; 4 = Enseignement secondaire / lycée inachevé; 5 = Enseignement secondaire / lycée achevé; 6 = Qualifications post-secondaires autres qu’universitaires (certificat ou diplôme d'école polytechnique); 7 = Université inachevée; 8 = Université achevée; 9 = Post universitaire; 98 = A refusé; 99 = Ne sait pas
+2022,Q93B,activite,Q93b. Emploi principale du répondant,"0 = N’a jamais eu d’emploi; 1 = Elève/étudiant; 2 = Femme au ménage; 3 = Agriculture/ferme/pêche/foresterie; 4 = Commerçant/marchand ambulant/vendeur; 5 = Détaillant /boutiquier; 6 = Travailleur non qualifié (ex., nettoyeur, ouvrier, aide domestique, fabricant non qualifié); 7 = Artisan ou travailleur qualifié (ex. métiers comme électricien, mécanicien, machiniste, ou fabricant qualifié); 8 = Employé de bureau ou secrétaire; 9 = Superviseur/Contre-maître/dirigeant; 10 = Services de sécurité (police, gendarmerie, armée, sécurité privée); 11 = Professionnel de classe moyenne (ex, enseignant, inf"
+2022,Q6E,manque_argent,Q6e. Fréquence de manque de revenus en espèces,0 = Jamais; 1 = Juste une ou deux fois; 2 = Quelques fois; 3 = Plusieurs fois; 4 = Toujours; 8 = A refusé; 9 = Ne sait pas

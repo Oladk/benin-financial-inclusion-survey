@@ -1,0 +1,10 @@
+# Revue critique du questionnaire
+
+Questionnaire Afrobaromètre Bénin 2024, question 90 (biens possédés). Produit par `scripts/build_deliverables.py`.
+
+1. **Le libellé « compte bancaire » ne cite pas la microfinance.** Au Bénin, beaucoup d'adultes épargnent ou empruntent dans une caisse ou une institution de microfinance (SFD). Un enquêté peut ne pas compter ce compte comme « bancaire » : l'accès formel est peut-être sous-estimé. Proposition : « un compte dans une banque, une caisse ou une institution de microfinance ».
+2. **Un compte est rangé parmi les biens possédés.** La question 90 liste radio, télévision, voiture ou moto, ordinateur, compte bancaire, téléphone portable et compte d'argent mobile. Elle mesure la possession, pas l'usage : un compte ouvert et jamais utilisé compte autant qu'un compte actif. Proposition : ajouter « l'avez-vous utilisé ces 30 derniers jours ? ».
+3. **La possession par un proche est bien distinguée.** La modalité « quelqu'un d'autre dans le ménage en possède » est précieuse : 20 % des femmes n'ont pas de compte d'argent mobile à leur nom mais vivent avec quelqu'un qui en a un, contre 7 % des hommes. Elle ne dit pas si elles utilisent ce compte : une question sur l'usage d'un compte partagé compléterait l'information. À garder.
+4. **Aucune question sur les freins.** On sait qui n'a pas de compte, pas pourquoi selon l'enquêté (coût, distance, papiers, confiance). L'analyse « à profil égal » remplace en partie cette question, sans la valoir. Proposition : une question à choix multiples sur les raisons.
+5. **L'argent mobile n'était pas demandé en 2022.** Impossible de suivre son évolution. Une question posée à chaque vague, avec la même formulation, permettrait une tendance.
+6. **Les « ne sait pas » sont rares mais ambigus.** 23 adultes sur 1 200 (1,9 %) répondent « ne sait pas » ou refusent pour le compte bancaire. On ne sait pas s'ils hésitent sur eux-mêmes ou sur le ménage. Les compter comme « non » (règle des tableaux officiels) ou les retirer change peu le résultat : 20,9 % contre 21,4 %.
