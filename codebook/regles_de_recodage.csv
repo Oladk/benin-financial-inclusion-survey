@@ -1,8 +1,8 @@
 variable_analyse,regle_de_recodage
 bank,"1 si code 2 (« Oui, en possède personnellement ») ; 0 sinon, y compris « ne sait pas » et « refus »"
-mm,Même règle pour le compte d'argent mobile (question posée en 2024 seulement)
+mm,Même règle pour le compte mobile money (question posée en 2024 seulement)
 phone,Même règle pour le téléphone portable
-au_moins_un,1 si compte bancaire ou compte d'argent mobile personnel
+au_moins_un,1 si compte bancaire ou compte mobile money personnel
 aucun,1 si ni l'un ni l'autre
 instruction,"Aucune (0-1), Primaire (2-3), Secondaire (4-5), Supérieur (6-9) ; 98 et 99 manquants"
 activite,"Regroupement de l'emploi principal en 5 groupes ; « autre », refus et « ne sait pas » manquants"

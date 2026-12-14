@@ -101,14 +101,14 @@ def checks(year, d, raw):
     add("Nombre de répondants", "1200", str(len(d)), len(d) == 1200)
     add("Numéros de répondant uniques", "1200", str(d.respno.nunique()), d.respno.nunique() == 1200)
     sizes = d.groupby("psu").size()
-    add("Grappes (ZD) reconstituées", "150 grappes de 8", f"{sizes.size} grappes, tailles {sorted(sizes.unique().tolist())}",
+    add("Quartiers ou villages retrouvés", "150 groupes de 8", f"{sizes.size} groupes, tailles {sorted(sizes.unique().tolist())}",
         sizes.size == 150 and set(sizes.unique()) == {8})
     per_stratum = d.groupby("stratum").psu.nunique()
-    add("Grappes par strate", "au moins 2", f"{per_stratum.min()} à {per_stratum.max()} ({per_stratum.size} strates)", per_stratum.min() >= 2)
+    add("Quartiers ou villages par département et milieu", "au moins 2", f"{per_stratum.min()} à {per_stratum.max()} ({per_stratum.size} groupes département et milieu)", per_stratum.min() >= 2)
     nested = d.groupby("psu").stratum.nunique().max() == 1
-    add("Chaque grappe dans une seule strate", "oui", "oui" if nested else "non", nested)
+    add("Chaque village dans un seul département et milieu", "oui", "oui" if nested else "non", nested)
     alt = d.groupby("w_zd").size()
-    add("Solidité : grappes retrouvées par le seul poids de ZD", "proche de 150",
+    add("Autre méthode : villages retrouvés par leur seul poids", "proche de 150",
         f"{alt.size} groupes, dont {(alt == 8).sum()} de 8", alt.size >= 145)
     add("Somme des poids", "1200", f"{d.w.sum():.1f}", abs(d.w.sum() - 1200) < 0.01)
     add("Poids positifs", "tous > 0", f"min {d.w.min():.3f}, max {d.w.max():.3f}", (d.w > 0).all())
@@ -129,7 +129,7 @@ def official_check(d):
     for (var, grp), pub in OFFICIEL_2024.items():
         sub = d if grp == "Total" else d[(d.milieu == grp) | (d.sexe == grp)]
         ours = round(100 * np.average(sub[var], weights=sub.w), 1)
-        lab = {"bank": "compte bancaire", "mm": "argent mobile"}[var]
+        lab = {"bank": "compte bancaire", "mm": "mobile money"}[var]
         who = {"Total": "ensemble", "Urbain": "urbain", "Rural": "rural", "Homme": "hommes", "Femme": "femmes"}[grp]
         rows.append({"annee": 2024, "controle": f"Chiffre officiel retrouvé : {lab}, {who}", "attendu": f"{pub:.1f} %",
                      "obtenu": f"{ours:.1f} %", "resultat": "OK" if abs(ours - pub) < 0.05 else "ÉCHEC"})
@@ -155,9 +155,9 @@ def codebook(meta, year, q):
 
 RECODES = [
     ("bank", "1 si code 2 (« Oui, en possède personnellement ») ; 0 sinon, y compris « ne sait pas » et « refus »"),
-    ("mm", "Même règle pour le compte d'argent mobile (question posée en 2024 seulement)"),
+    ("mm", "Même règle pour le compte mobile money (question posée en 2024 seulement)"),
     ("phone", "Même règle pour le téléphone portable"),
-    ("au_moins_un", "1 si compte bancaire ou compte d'argent mobile personnel"),
+    ("au_moins_un", "1 si compte bancaire ou compte mobile money personnel"),
     ("aucun", "1 si ni l'un ni l'autre"),
     ("instruction", "Aucune (0-1), Primaire (2-3), Secondaire (4-5), Supérieur (6-9) ; 98 et 99 manquants"),
     ("activite", "Regroupement de l'emploi principal en 5 groupes ; « autre », refus et « ne sait pas » manquants"),

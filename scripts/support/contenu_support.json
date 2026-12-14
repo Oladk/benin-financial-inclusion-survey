@@ -1,23 +1,23 @@
 {
  "meta": {
-  "title": "Inclusion financière au Bénin en 2024 : qui reste sans compte, et pourquoi",
+  "title": "Inclusion financière au Bénin en 2024 : qui n'a toujours aucun compte",
   "author": "Ronald Oladé Dossou-Kohi",
   "footer": "Inclusion financière au Bénin, 2024 | Données réelles et publiques (Afrobaromètre) | Mission fictive"
  },
  "slides": [
   {
    "type": "title",
-   "title": "Au Bénin, l'argent mobile a pris l'avance sur la banque",
-   "subtitle": "Qui reste sans compte en 2024, et pourquoi ? Analyse pondérée de l'enquête Afrobaromètre",
+   "title": "Au Bénin, mobile money touche bien plus d'adultes que la banque",
+   "subtitle": "Qui n'a toujours aucun compte en 2024 ? Analyse de l'enquête Afrobaromètre auprès de 1 200 adultes",
    "note": "Pour : Responsable d'un programme d'inclusion financière au Bénin (mission fictive). Données réelles et publiques. 14 décembre 2026."
   },
   {
    "type": "stats",
-   "title": "Un adulte sur quatre n'a aucun compte à son nom",
+   "title": "Un adulte sur quatre n'a ni compte bancaire ni compte mobile money",
    "stats": [
     {
      "value": "73 %",
-     "label": "ont un compte d'argent mobile à leur nom",
+     "label": "ont un compte mobile money à leur nom",
      "tone": "bleu"
     },
     {
@@ -32,54 +32,54 @@
     },
     {
      "value": "42 %",
-     "label": "des femmes du milieu rural n'ont aucun compte",
+     "label": "des femmes qui vivent à la campagne n'ont aucun compte",
      "tone": "mauvais"
     }
    ],
-   "takeaway": "54 % des adultes ont l'argent mobile sans compte bancaire : aujourd'hui, l'accès à un compte passe surtout par le téléphone.",
-   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024), estimations pondérées, intervalles à 95 % qui respectent le plan de sondage."
+   "takeaway": "Plus de la moitié des adultes (54 %) ont un compte mobile money mais pas de compte bancaire. Aujourd'hui, c'est surtout par le téléphone que les gens ont un compte.",
+   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "process",
-   "title": "Une enquête nationale, analysée en respectant son tirage",
+   "title": "Comment ces chiffres ont été obtenus",
    "hSize": 13,
    "tSize": 11,
    "steps": [
     {
-     "h": "Données publiques",
-     "t": "Afrobaromètre Bénin 2024 et 2022, 1 200 adultes chaque fois. Téléchargées sans inscription, empreinte vérifiée, jamais modifiées."
+     "h": "Les données",
+     "t": "Enquête Afrobaromètre au Bénin, en 2024 et en 2022 : 1 200 adultes chaque fois. Fichiers publics, jamais modifiés."
     },
     {
-     "h": "Plan de sondage",
-     "t": "23 strates (département x milieu), 150 grappes de 8 adultes, poids national. Les grappes, absentes du fichier, sont reconstituées."
+     "h": "Le tirage",
+     "t": "L'enquête interroge 8 adultes dans chacun des 150 quartiers ou villages tirés au sort. Les marges d'erreur en tiennent compte."
     },
     {
-     "h": "Contrôles",
-     "t": "Les 10 pourcentages publiés par Afrobaromètre sont retrouvés au dixième près. Erreurs types identiques à une bibliothèque de référence.",
+     "h": "La vérification",
+     "t": "J'ai retrouvé exactement les 10 pourcentages publiés par Afrobaromètre : les calculs sont justes.",
      "focus": true
     },
     {
-     "h": "Estimations",
-     "t": "Chaque chiffre a son intervalle à 95 % et son effectif. Les écarts entre groupes sont testés."
+     "h": "La marge d'erreur",
+     "t": "Chaque chiffre est donné avec sa fourchette. Un écart n'est dit « sûr » que s'il dépasse cette marge."
     },
     {
-     "h": "Ce qui va de pair",
-     "t": "Régression logistique pondérée : écart « à profil égal » (sexe, âge, instruction, activité, milieu, département, manque d'argent liquide), intervalle par jackknife."
+     "h": "Comparer ce qui est comparable",
+     "t": "Pour voir si un écart tient encore, on compare des personnes semblables : même âge, mêmes études, même métier, même lieu."
     }
    ],
-   "source": "Méthode détaillée dans le rapport méthodologique joint."
+   "source": "Méthode détaillée dans le rapport joint."
   },
   {
    "type": "chart",
-   "title": "L'argent mobile touche trois adultes sur quatre, la banque un sur cinq",
+   "title": "Trois adultes sur quatre ont un compte mobile money, un sur cinq a un compte bancaire",
    "chart": {
     "kind": "barH",
     "pct": true,
     "labels": [
-     "Aucun des deux comptes",
-     "Compte bancaire",
-     "Compte d'argent mobile",
-     "Téléphone portable"
+     "N'ont aucun des deux comptes",
+     "Ont un compte bancaire",
+     "Ont un compte mobile money",
+     "Ont un téléphone portable"
     ],
     "series": [
      {
@@ -93,31 +93,44 @@
      }
     ],
     "highlight": [
-     "Aucun des deux comptes"
+     "N'ont aucun des deux comptes"
     ],
     "highlightTone": "mauvais",
     "baseTone": "bleu",
     "valMax": 1
    },
-   "heading": "À retenir",
+   "heading": "En clair",
+   "boxSize": 11.5,
    "bullets": [
-    "Argent mobile : 73 % (de 70 % à 77 %).",
-    "Compte bancaire : 21 % (de 18 % à 24 %).",
-    "Les deux : 19 %. 91 % des titulaires d'un compte bancaire ont aussi l'argent mobile.",
-    "Aucun compte : 25 %, soit environ un adulte sur quatre."
+    {
+     "text": "73 % des adultes ont un compte mobile money à leur nom. Avec la marge d'erreur, c'est entre 70 % et 77 %.",
+     "p": true
+    },
+    {
+     "text": "21 % ont un compte bancaire (entre 18 % et 24 %).",
+     "p": true
+    },
+    {
+     "text": "Presque tous ceux qui ont un compte bancaire ont aussi mobile money (91 %).",
+     "p": true
+    },
+    {
+     "text": "25 % n'ont aucun des deux : un adulte sur quatre.",
+     "p": true
+    }
    ],
-   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024), estimations pondérées, intervalles à 95 % qui respectent le plan de sondage."
+   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "chart",
-   "title": "Avec un téléphone, les femmes ont l'argent mobile presque autant que les hommes",
+   "title": "Moins de femmes ont mobile money ; parmi celles qui ont un téléphone, l'écart avec les hommes tombe à 4 points",
    "chart": {
     "kind": "bar",
     "pct": true,
     "labels": [
-     "Téléphone à leur nom",
-     "Argent mobile (tous)",
-     "Argent mobile (avec téléphone)"
+     "Ont un téléphone à leur nom",
+     "Ont un compte mobile money",
+     "Ont mobile money, parmi ceux qui ont un téléphone"
     ],
     "series": [
      {
@@ -141,26 +154,39 @@
     ],
     "valMax": 1
    },
-   "heading": "Le téléphone d'abord",
+   "heading": "Ce que ça veut dire",
+   "boxSize": 11,
    "bullets": [
-    "Écart femmes et hommes sur l'argent mobile : 16 points.",
-    "Parmi ceux qui ont un téléphone : 4 points, écart non significatif.",
-    "Environ 13 points sur 16 points tiennent à l'écart de téléphone (calcul comptable, pas une cause).",
-    "20 % des femmes n'ont pas de compte d'argent mobile à leur nom mais vivent avec quelqu'un qui en a un, contre 7 % des hommes."
+    {
+     "text": "81 % des hommes ont mobile money, contre 65 % des femmes : 16 points d'écart.",
+     "p": true
+    },
+    {
+     "text": "Mais les femmes ont aussi moins souvent un téléphone : 75 % contre 92 %.",
+     "p": true
+    },
+    {
+     "text": "Parmi les personnes qui ont un téléphone, l'écart n'est plus que de 4 points (85 % contre 88 %), trop petit pour être sûr.",
+     "p": true
+    },
+    {
+     "text": "Pour mobile money, l'écart entre femmes et hommes va surtout avec l'écart de téléphone. Pour la banque, un écart sûr demeure entre personnes comparables (8 points de moins pour les femmes).",
+     "p": true
+    }
    ],
-   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024), estimations pondérées, intervalles à 95 % qui respectent le plan de sondage."
+   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "chart",
-   "title": "Sans instruction, près d'un adulte sur deux n'a aucun compte à son nom",
+   "title": "Près d'un adulte sur deux qui n'est pas allé à l'école n'a aucun compte",
    "chart": {
     "kind": "barH",
     "pct": true,
     "labels": [
-     "Supérieur",
-     "Secondaire",
-     "Primaire",
-     "Aucune instruction"
+     "Études supérieures",
+     "Collège ou lycée",
+     "École primaire",
+     "Aucune école"
     ],
     "series": [
      {
@@ -174,23 +200,33 @@
      }
     ],
     "highlight": [
-     "Aucune instruction"
+     "Aucune école"
     ],
     "highlightTone": "mauvais",
     "baseTone": "bleu",
     "valMax": 0.6
    },
    "heading": "Le plus grand écart",
+   "boxSize": 11,
    "bullets": [
-    "Aucun compte : 45 % sans instruction, 1 % avec le supérieur.",
-    "À profil égal, ne pas avoir été à l'école va de pair avec 37 points d'argent mobile en moins que le supérieur (113 adultes).",
-    "Association, pas preuve de cause : l'instruction résume aussi le revenu et le métier."
+    {
+     "text": "Sans aucune école, 45 % n'ont aucun compte. Avec des études supérieures, 1 %.",
+     "p": true
+    },
+    {
+     "text": "Même entre personnes semblables (même âge, même métier, même lieu...), ceux qui ne sont pas allés à l'école ont 37 points de moins de chances d'avoir mobile money que ceux qui ont fait des études supérieures.",
+     "p": true
+    },
+    {
+     "text": "Les études vont souvent avec le revenu et l'aisance à lire, que l'enquête ne mesure pas : c'est un lien, pas forcément une cause.",
+     "p": true
+    }
    ],
-   "source": "Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024), estimations pondérées, intervalles à 95 % qui respectent le plan de sondage."
+   "source": "Aucune école : aucune scolarité ou seulement une école informelle. Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "chart",
-   "title": "Atacora, Borgou et Alibori comptent nettement plus d'adultes sans compte",
+   "title": "L'Atacora, le Borgou et l'Alibori comptent plus d'adultes sans aucun compte que le reste du pays",
    "chart": {
     "kind": "barH",
     "pct": true,
@@ -237,100 +273,110 @@
     "valMax": 0.7
    },
    "heading": "Par département",
+   "boxSize": 11,
    "bullets": [
-    "Bénin : 25 %. Atacora 54 %, Borgou 44 %, Alibori 37 %.",
-    "Nettement moins d'exclus : Zou, Littoral, Ouémé et Collines.",
-    "64 à 176 adultes par département : intervalles larges. Mono : 38 % (de 22 % à 53 %), même niveau que les départements en rouge, mais trop imprécis pour conclure."
+    {
+     "text": "Dans tout le pays, 25 % des adultes n'ont aucun compte. Atacora 54 %, Borgou 44 %, Alibori 37 %.",
+     "p": true
+    },
+    {
+     "text": "Le Zou, le Littoral, l'Ouémé et les Collines en comptent moins que le reste du pays.",
+     "p": true
+    },
+    {
+     "text": "Chaque département n'a que 64 à 176 personnes interrogées : les chiffres sont approximatifs. Le Mono (38 %) est peut-être aussi concerné, mais trop peu de personnes y ont été interrogées pour l'affirmer (marge de 22 % à 53 %).",
+     "p": true
+    }
    ],
-   "source": "Rouge : écart significatif à 95 % avec le reste du pays. Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024), estimations pondérées, intervalles à 95 % qui respectent le plan de sondage."
+   "source": "En rouge : département au-dessus du reste du pays, avec un écart plus grand que la marge d'erreur. Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "table",
-   "title": "À profil égal, l'écart rural n'est plus significatif ; celui des femmes suit le téléphone",
+   "title": "Entre personnes comparables, l'écart lié aux études reste très fort ; celui entre ville et campagne devient incertain",
    "header": [
+    "Qui est comparé",
     "Écart observé",
-    "Brut",
-    "À profil égal",
-    "Intervalle à 95 %",
-    "Significatif"
+    "Écart entre personnes comparables",
+    "Marge d'erreur",
+    "Écart sûr ?"
    ],
    "rows": [
     [
-     "Argent mobile : femmes",
-     "−16 points",
-     "−14 points",
-     "−20 points à −8 points",
+     "Mobile money : femmes comparées aux hommes",
+     "−16 points",
+     "−14 points",
+     "de −20 points à −8 points",
      "Oui"
     ],
     [
-     "Argent mobile : femmes, à téléphone égal*",
-     "−4 points",
-     "−4 points",
-     "−9 points à +1 point",
+     "Mobile money : femmes comparées aux hommes, en tenant compte aussi du téléphone*",
+     "−4 points",
+     "−4 points",
+     "de −9 points à +1 point",
      "Non"
     ],
     [
-     "Argent mobile : milieu rural",
-     "−13 points",
-     "−4 points",
-     "−10 points à +1 point",
+     "Mobile money : campagne comparée à la ville",
+     "−13 points",
+     "−4 points",
+     "de −10 points à +1 point",
      "Non"
     ],
     [
-     "Argent mobile : sans instruction (contre supérieur)",
-     "−46 points",
-     "−37 points",
-     "−47 points à −28 points",
+     "Mobile money : aucune école comparée aux études supérieures",
+     "−46 points",
+     "−37 points",
+     "de −47 points à −28 points",
      "Oui"
     ],
     [
-     "Banque : femmes",
-     "−14 points",
-     "−8 points",
-     "−13 points à −2 points",
+     "Banque : femmes comparées aux hommes",
+     "−14 points",
+     "−8 points",
+     "de −13 points à −2 points",
      "Oui"
     ],
     [
-     "Banque : milieu rural",
-     "−13 points",
-     "−3 points",
-     "−8 points à +2 points",
+     "Banque : campagne comparée à la ville",
+     "−13 points",
+     "−3 points",
+     "de −8 points à +2 points",
      "Non"
     ],
     [
-     "Banque : ni banque ni microfinance dans la zone",
-     "−19 points",
-     "−12 points",
-     "−18 points à −6 points",
+     "Banque : zone sans banque ni microfinance, comparée à une zone qui en a une",
+     "−19 points",
+     "−12 points",
+     "de −18 points à −6 points",
      "Oui"
     ],
     [
-     "Banque : sans instruction (contre supérieur)",
-     "−58 points",
-     "−41 points",
-     "−59 points à −23 points",
+     "Banque : aucune école comparée aux études supérieures",
+     "−58 points",
+     "−41 points",
+     "de −59 points à −23 points",
      "Oui"
     ]
    ],
    "colW": [
-    3.6,
-    1.1,
-    1.3,
-    2.0,
-    1.0
+    3.7,
+    1.05,
+    1.5,
+    1.85,
+    0.9
    ],
-   "fontSize": 11,
-   "source": "* Écart brut mesuré parmi les adultes qui ont un téléphone. Profil égal : sexe, âge, instruction, activité, milieu, département, manque d'argent liquide. Régression logistique pondérée, jackknife sur 150 grappes."
+   "fontSize": 10.5,
+   "source": "Lecture : à la campagne, 13 points de moins ont mobile money qu'en ville. Entre personnes comparables, il reste 4 points, trop petit pour être sûr. Personnes comparables : même sexe, âge, études, métier, lieu et manque d'argent liquide. * Écart observé parmi les personnes qui ont un téléphone."
   },
   {
    "type": "chart",
-   "title": "De 2022 à 2024, les hausses de la banque (18 % à 21 %) et du téléphone (81 % à 84 %) restent dans la marge d'erreur",
+   "title": "De 2022 à 2024, pas de hausse sûre pour la banque ni pour le téléphone",
    "chart": {
     "kind": "bar",
     "pct": true,
     "labels": [
-     "Téléphone portable",
-     "Compte bancaire"
+     "Ont un téléphone portable",
+     "Ont un compte bancaire"
     ],
     "series": [
      {
@@ -352,69 +398,83 @@
     ],
     "valMax": 1
    },
-   "heading": "Une base qui bouge peu",
+   "heading": "En clair",
+   "boxSize": 10.5,
    "bullets": [
-    "Compte bancaire : 18 % puis 21 %, écart compris entre −1 point et +7 points.",
-    "Une hausse trop faible pour être distinguée du hasard de l'échantillon.",
-    "L'argent mobile n'était pas demandé en 2022 : pas de tendance possible."
+    {
+     "text": "Compte bancaire : 18 % en 2022, 21 % en 2024. Téléphone : 81 % puis 84 %.",
+     "p": true
+    },
+    {
+     "text": "Pour tout le pays, ces hausses restent dans la marge d'erreur : avec 1 200 personnes interrogées, on ne peut pas affirmer qu'il y a eu une vraie hausse.",
+     "p": true
+    },
+    {
+     "text": "Sur 10 comparaisons, 1 seule montre un écart sûr : téléphone (hommes). Quand on fait 10 comparaisons, un seul écart « sûr » peut venir du hasard : il reste à confirmer.",
+     "p": true
+    },
+    {
+     "text": "La question sur mobile money n'a pas été posée en 2022 : impossible de voir son évolution.",
+     "p": true
+    }
    ],
-   "source": "Source : Afrobaromètre, Bénin 2022 et 2024, deux échantillons indépendants de 1 200 adultes."
+   "source": "Source : Afrobaromètre, Bénin 2022 et 2024, deux enquêtes de 1 200 adultes chacune."
   },
   {
    "type": "twocol",
-   "title": "Le questionnaire mesure la possession, pas l'usage",
+   "title": "Le questionnaire dit qui a un compte, pas qui s'en sert",
    "left": {
     "heading": "Ce qu'il mesure bien",
     "bullets": [
-     "La possession à son nom, distinguée de celle d'un proche du ménage.",
-     "Une formulation identique pour la banque, l'argent mobile et le téléphone.",
-     "Très peu de « ne sait pas » sur la banque : 23 adultes sur 1 200 (1,9 %)."
+     "Il distingue le compte à son nom du compte d'un autre membre de la famille.",
+     "Il pose la même question pour la banque, mobile money et le téléphone.",
+     "Presque tout le monde répond : seulement 23 personnes sur 1 200 disent « je ne sais pas » pour la banque."
     ]
    },
    "right": {
     "heading": "Ce qu'il faudrait ajouter",
     "bullets": [
-     "Les comptes de microfinance (SFD), absents du libellé « compte bancaire ».",
-     "L'usage sur les 30 derniers jours : épargne, paiement, crédit.",
-     "La raison de ne pas avoir de compte, pour mesurer les freins.",
-     "La même question sur l'argent mobile à chaque vague."
+     "Les comptes de microfinance (caisses d'épargne et de crédit), qui ne sont pas cités.",
+     "Si la personne s'est servie de son compte ces 30 derniers jours.",
+     "Pourquoi la personne n'a pas de compte : coût, distance, papiers, confiance.",
+     "La question sur mobile money à chaque enquête, pour suivre son évolution."
     ]
    },
-   "source": "Revue critique complète dans le rapport méthodologique."
+   "source": "Revue complète du questionnaire dans le rapport joint."
   },
   {
    "type": "table",
-   "title": "Quatre actions, chacune mesurable et testable",
+   "title": "Quatre actions, chacune avec un moyen de vérifier qu'elle marche",
    "header": [
     "Action",
     "Pour qui",
-    "Indicateur de suivi",
+    "Ce qu'on suit",
     "Comment savoir si ça marche"
    ],
    "rows": [
     [
-     "S'appuyer sur l'argent mobile pour tester épargne et crédit",
-     "Les 54 % qui ont l'argent mobile sans banque",
-     "Part des titulaires qui épargnent par ce canal",
-     "Pilote dans quelques communes, comparées à des communes semblables"
+     "Tester l'épargne et le petit crédit par mobile money",
+     "Les 54 % qui ont mobile money mais pas de banque",
+     "Part des personnes qui épargnent par mobile money",
+     "Essai dans quelques communes, comparées à des communes semblables sans l'offre"
     ],
     [
      "Aider les femmes à avoir un téléphone et un compte à leur nom",
-     "Les femmes sans téléphone (25 %)",
-     "Part des femmes avec téléphone et compte à leur nom",
-     "Tirage au sort des villages servis en premier"
+     "Les 25 % de femmes sans téléphone",
+     "Part des femmes avec un téléphone et un compte à leur nom",
+     "Tirer au sort les villages servis en premier, puis comparer"
     ],
     [
-     "Concentrer les agents de terrain",
-     "Atacora, Borgou et Alibori ; adultes sans instruction",
-     "Part des adultes sans aucun compte",
-     "Suivi avant et après, avec les autres départements comme repère"
+     "Envoyer plus d'agents de terrain",
+     "L'Atacora, le Borgou et l'Alibori ; les adultes sans école",
+     "Ouvertures de comptes",
+     "Tirer au sort les communes servies en premier et suivre les ouvertures de comptes dans les données du programme"
     ],
     [
      "Mesurer l'usage à la prochaine enquête",
      "L'équipe de suivi et évaluation",
-     "Comptes actifs, épargne, freins déclarés",
-     "Questions ajoutées et posées à chaque vague"
+     "Comptes utilisés, épargne, raisons de ne pas avoir de compte",
+     "Ajouter ces questions à chaque enquête"
     ]
    ],
    "colW": [
@@ -424,34 +484,46 @@
     2.3
    ],
    "fontSize": 10,
-   "source": "Pistes d'action déduites des associations observées ; leur effet reste à mesurer par un pilote."
+   "source": "Ces actions découlent des liens observés dans l'enquête ; leur effet réel doit être mesuré par un essai."
   },
   {
    "type": "bullets",
-   "title": "Limites : ce que ces chiffres ne disent pas",
+   "title": "Ce que ces chiffres ne disent pas",
    "bullets": [
     {
-     "text": "Possession, pas usage",
+     "text": "Avoir un compte, ce n'est pas s'en servir",
      "bold": true
     },
-    "Un compte déclaré peut être inactif. Les comptes de microfinance ne sont pas clairement comptés.",
     {
-     "text": "Association, pas cause",
-     "bold": true
+     "text": "L'enquête demande si la personne a un compte, pas si elle l'utilise. Les comptes de microfinance ne sont pas clairement comptés.",
+     "p": true
     },
-    "« À profil égal » compare des adultes semblables sur les variables mesurées, pas sur tout.",
     {
-     "text": "Petits effectifs par département",
+     "text": "Un lien n'est pas une cause",
      "bold": true
     },
-    "64 à 176 adultes par département : les classements fins ne sont pas fiables.",
     {
-     "text": "Grappes reconstituées",
+     "text": "Comparer des personnes semblables met de côté ce qui est mesuré (âge, études, métier, lieu), pas tout le reste (revenu exact, famille...).",
+     "p": true
+    },
+    {
+     "text": "Peu de personnes par département",
      "bold": true
     },
-    "Le numéro de grappe n'est pas publié ; il est reconstitué et contrôlé (150 grappes de 8)."
+    {
+     "text": "64 à 176 personnes interrogées par département : on voit les grands écarts, pas un classement fin.",
+     "p": true
+    },
+    {
+     "text": "Un détail reconstitué",
+     "bold": true
+    },
+    {
+     "text": "Le fichier public ne dit pas dans quel quartier ou village chaque personne a été interrogée. Je l'ai retrouvé (150 groupes de 8 personnes) et vérifié.",
+     "p": true
+    }
    ],
-   "source": "Détail des contrôles et des sensibilités dans le rapport méthodologique."
+   "source": "Détail des vérifications dans le rapport joint."
   }
  ]
 }

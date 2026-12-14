@@ -61,7 +61,8 @@ function puces(items, opts = {}) {
   return items.map((t, i) => {
     const runs = typeof t === "string" ? { text: t } : t;
     const entete = !!runs.bold;
-    return { text: runs.text, options: { bullet: entete ? false : { indent: 14 }, breakLine: i < items.length - 1, paraSpaceAfter: 6, paraSpaceBefore: entete && i > 0 ? 8 : 0, bold: entete, color: runs.tone ? TON[runs.tone] : undefined } };
+    const paragraphe = !!runs.p;  // petit paragraphe sans puce
+    return { text: runs.text, options: { bullet: entete || paragraphe ? false : { indent: 14 }, breakLine: i < items.length - 1, paraSpaceAfter: paragraphe ? 8 : 6, paraSpaceBefore: entete && i > 0 ? 8 : 0, bold: entete, color: runs.tone ? TON[runs.tone] : undefined } };
   });
 }
 
@@ -152,7 +153,7 @@ for (const s of spec.slides) {
     graphique(slide, s.chart, 0.4, 1.25, 5.9, 3.6);
     slide.addShape(pres.shapes.RECTANGLE, { x: 6.5, y: 1.35, w: 3.0, h: 3.45, fill: { color: C.background2 }, line: { type: "none" } });
     if (s.heading) slide.addText(s.heading, { x: 6.65, y: 1.45, w: 2.7, h: 0.45, fontSize: 14, bold: true, color: C.text1, margin: 0, isTextBox: true });
-    slide.addText(puces(s.bullets), { x: 6.65, y: s.heading ? 1.95 : 1.5, w: 2.7, h: s.heading ? 2.75 : 3.2, fontSize: 12, color: C.text1, valign: "top", margin: 0, isTextBox: true });
+    slide.addText(puces(s.bullets), { x: 6.65, y: s.heading ? 1.95 : 1.5, w: 2.7, h: s.heading ? 2.75 : 3.2, fontSize: s.boxSize || 12, color: C.text1, valign: "top", margin: 0, isTextBox: true });
   } else if (s.type === "table") {
     const lignes = [s.header.map((h) => ({ text: h, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 } } }))];
     s.rows.forEach((r) => lignes.push(r.map((cell, j) => {

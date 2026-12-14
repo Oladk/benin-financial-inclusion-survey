@@ -2,6 +2,7 @@
 
 Les chiffres viennent tous des tableaux. Seuls trois faits externes sont écrits à la main, avec leur source :
 la période de terrain du résumé officiel, la marge de ±3 points annoncée et la liste de la question 90.
+Règle d'écriture : langage simple, un titre qui se comprend seul, « mobile money » (le mot employé au Bénin).
 
     1. livrables/Benin_inclusion_financiere_2024.pptx et sa version PDF (support de restitution) ;
     2. livrables/Note_inclusion_financiere_Benin_2024.pdf (note d'une page) ;
@@ -36,9 +37,12 @@ DATE = "14 décembre 2026"
 AUTHOR = "Ronald Oladé Dossou-Kohi"
 TO = "Responsable d'un programme d'inclusion financière au Bénin (mission fictive)"
 M = "−"  # vrai signe moins
-STAR = "* Écart brut mesuré parmi les adultes qui ont un téléphone."
-PROFIL = "sexe, âge, instruction, activité, milieu, département, manque d'argent liquide"
-NB = [(" :", "\u00a0:"), (" ;", "\u00a0;"), (" ?", "\u00a0?"), (" %", "\u00a0%"), ("« ", "«\u00a0"), (" »", "\u00a0»")]
+COMPARABLES = "même sexe, même âge, mêmes études, même métier, même département, même milieu, et qui manquent aussi souvent d'argent liquide"
+STAR = "* Écart observé parmi les personnes qui ont un téléphone."
+NB = [(" :", " :"), (" ;", " ;"), (" ?", " ?"), (" %", " %"), ("« ", "« "), (" »", " »")]
+NOMS = {"Homme": "Hommes", "Femme": "Femmes", "Urbain": "Ville", "Rural": "Campagne", "Ensemble": "Tout le pays",
+        "Homme, urbain": "Hommes en ville", "Homme, rural": "Hommes à la campagne",
+        "Femme, urbain": "Femmes en ville", "Femme, rural": "Femmes à la campagne"}
 
 
 def nb(x):
@@ -82,19 +86,28 @@ def pt(x, d=0):
     """Écart en points : 0.164 -> '16 points'."""
     v = round(abs(x) * 100, d)
     s = f"{v:.{d}f}".replace(".", ",")
-    return s + (" point" if v < 2 else " points")
+    return s + (" point" if v < 2 else " points")
 
 
 def signed_pt(x, d=0):
     return (M if x < 0 else "+") + pt(x, d)
 
 
-def sig(lo, hi):
-    return "significatif" if lo > 0 or hi < 0 else "non significatif"
+def sure(lo, hi):
+    """Un écart est « sûr » quand toute sa marge d'erreur est du même côté de zéro."""
+    return lo > 0 or hi < 0
+
+
+def sure_txt(lo, hi):
+    return "un écart sûr" if sure(lo, hi) else "trop petit pour être sûr"
 
 
 def ic(lo, hi, d=0):
-    return f"{pct(lo, d)} à {pct(hi, d)}"
+    return f"de {pct(lo, d)} à {pct(hi, d)}"
+
+
+def marge(lo, hi, d=0):
+    return f"de {signed_pt(lo, d)} à {signed_pt(hi, d)}"
 
 
 def date_fr(s):
@@ -108,31 +121,40 @@ def g(ind, groupe, modalite, col="p"):
     return float(r[col].iloc[0])
 
 
-# départements nettement au-dessus ou en dessous du reste du pays (écart significatif à 95 %)
-nat = f["aucun"]
-reg = grp[(grp.indicateur == "aucun") & (grp.groupe == "region")].sort_values("p", ascending=False)
-is_high = [bool(dep.loc[r, "significatif"]) and dep.loc[r, "diff"] > 0 for r in reg.modalite]
-high_names = reg.modalite[pd.Series(is_high, index=reg.index)].tolist()
-low = [r for r in reg.modalite if dep.loc[r, "significatif"] and dep.loc[r, "diff"] < 0]
-p_high_min = reg[pd.Series(is_high, index=reg.index)].p.min()
-unsure = reg[(~pd.Series(is_high, index=reg.index)) & (reg.p >= p_high_min)]
-
-
 def liste(xs):
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " et " + xs[-1]
 
 
+ART = {"Atacora": "l'Atacora", "Alibori": "l'Alibori", "Atlantique": "l'Atlantique", "Ouémé": "l'Ouémé",
+       "Borgou": "le Borgou", "Mono": "le Mono", "Zou": "le Zou", "Littoral": "le Littoral", "Couffo": "le Couffo",
+       "Plateau": "le Plateau", "Donga": "la Donga", "Collines": "les Collines"}
+
+
+def deps(xs, cap=False):
+    """Liste de départements avec leur article : « l'Atacora, le Borgou et l'Alibori »."""
+    s = liste([ART.get(x, x) for x in xs])
+    return s[0].upper() + s[1:] if cap else s
+
+
+# départements nettement au-dessus ou en dessous du reste du pays (écart sûr à 95 %)
+nat = f["aucun"]
+reg = grp[(grp.indicateur == "aucun") & (grp.groupe == "region")].sort_values("p", ascending=False)
+is_high = pd.Series([bool(dep.loc[r, "significatif"]) and dep.loc[r, "diff"] > 0 for r in reg.modalite], index=reg.index)
+high_names = reg.modalite[is_high].tolist()
+low = [r for r in reg.modalite if dep.loc[r, "significatif"] and dep.loc[r, "diff"] < 0]
+unsure = reg[(~is_high) & (reg.p >= reg[is_high].p.min())]
+
+
 def regline(name):
-    r = reg[reg.modalite == name].iloc[0]
-    return f"{name} {pct(r.p)}"
+    return f"{name} {pct(reg[reg.modalite == name].p.iloc[0])}"
 
 
 def unsure_txt():
     if unsure.empty:
         return ""
     r = unsure.iloc[0]
-    return (f"{r.modalite} : {pct(r.p)} (de {ic(r.ic_bas, r.ic_haut)}), même niveau que les départements en rouge, "
-            f"mais trop imprécis pour conclure.")
+    return (f"Le {r.modalite} ({pct(r.p)}) est peut-être aussi concerné, mais trop peu de personnes y ont été interrogées "
+            f"pour l'affirmer (marge {ic(r.ic_bas, r.ic_haut)}).")
 
 
 terrain = f"du {date_fr(f['terrain_debut'])} au {date_fr(f['terrain_fin'])}"
@@ -140,163 +162,182 @@ n_official = int(ctl.controle.str.startswith("Chiffre officiel").sum())
 n_dk = int(ctl[ctl.controle.str.contains("ne sait pas") & (ctl.annee == 2024)].obtenu.iloc[0].split(" ")[0])
 dk_txt = f"{n_dk} adultes sur {num(f['n'])} ({pct(n_dk / f['n'], 1)})"
 n_reg_min, n_reg_max = int(grp[grp.groupe == "region"].n.min()), int(grp[grp.groupe == "region"].n.max())
-reg_n = f"{n_reg_min} à {n_reg_max} adultes par département"
+reg_n = f"{n_reg_min} à {n_reg_max} personnes interrogées par département"
 n_reps = int(eff.replications.iloc[0])
+n_tot = num(f["n"])
 bank_with_mm = f["les_deux"] / f["bank"]
-gap_tel_sig = sig(f["gap_mm_tel_bas"], f["gap_mm_tel_haut"])
-gap_reste = f["mm_h"] - f["mm_f_si_tel_h"]          # écart qui resterait à taux de téléphone égal
-gap_part_tel = f["mm_f_si_tel_h"] - f["mm_f"]       # part comptable liée à l'écart de téléphone
-compte_txt = (f"Si les femmes avaient le taux de téléphone des hommes, en gardant leurs propres taux d'argent mobile, "
-              f"l'écart passerait de {pt(f['gap_mm'])} à {pt(gap_reste)} : environ {pt(gap_part_tel)} sur {pt(f['gap_mm'])} "
-              f"tiennent à l'écart de téléphone. C'est un calcul comptable, pas une cause.")
-menage_txt = (f"{pct(f['mm_autre_menage_f'])} des femmes n'ont pas de compte d'argent mobile à leur nom mais vivent avec quelqu'un "
+gap_tel_txt = sure_txt(f["gap_mm_tel_bas"], f["gap_mm_tel_haut"])
+gap_reste = f["mm_h"] - f["mm_f_si_tel_h"]          # écart qui resterait si les femmes avaient autant de téléphones
+gap_part_tel = f["mm_f_si_tel_h"] - f["mm_f"]       # part de l'écart qui va avec l'écart de téléphone
+compte_txt = (f"Un calcul simple aide à voir l'ordre de grandeur. Si les femmes avaient autant de téléphones que les hommes, "
+              f"en gardant leur propre taux de mobile money avec et sans téléphone, l'écart passerait de {pt(f['gap_mm'])} à {pt(gap_reste)}. "
+              f"Environ {pt(gap_part_tel)} sur {pt(f['gap_mm'])} vont donc avec l'écart de téléphone. C'est un calcul de répartition, "
+              f"pas la preuve d'une cause.")
+menage_txt = (f"{pct(f['mm_autre_menage_f'])} des femmes n'ont pas de compte mobile money à leur nom mais vivent avec quelqu'un "
               f"qui en a un, contre {pct(f['mm_autre_menage_h'])} des hommes")
 n_sup = int(grp[(grp.indicateur == "aucun") & (grp.groupe == "instruction") & (grp.modalite == "Supérieur")].n.iloc[0])
-solid = ctl[ctl.controle.str.startswith("Solidité") & (ctl.annee == 2024)].obtenu.iloc[0]
+solid = ctl[ctl.controle.str.startswith("Autre méthode") & (ctl.annee == 2024)].obtenu.iloc[0]
 EVO_LAB = {"bank": "compte bancaire", "phone": "téléphone"}
 evo_sig = evo[evo.significatif]
 if evo_sig.empty:
-    evo_txt = f"Aucun des {len(evo)} écarts n'est significatif."
+    evo_txt = f"Aucune des {len(evo)} comparaisons ne montre une hausse sûre."
 else:
-    names = [f"{EVO_LAB[r.indicateur]} ({'ensemble' if r.modalite == 'Ensemble' else r.modalite.lower() + 's'})" for r in evo_sig.itertuples()]
-    many = len(evo_sig) > 1
-    evo_txt = (f"Sur {len(evo)} comparaisons, {len(evo_sig)} écart{'s' if many else ''} significatif{'s' if many else ''} : "
-               f"{liste(names)}. Sur autant de comparaisons, un écart isolé au seuil de 5 % peut relever du hasard.")
-bank_evo_txt = (f"une hausse trop faible pour être distinguée du hasard de l'échantillon (de {signed_pt(f['bank_evo_bas'])} à {signed_pt(f['bank_evo_haut'])})"
-                if not f["bank_evo_signif"] else f"une hausse significative (de {signed_pt(f['bank_evo_bas'])} à {signed_pt(f['bank_evo_haut'])})")
-SRC = (f"Source : Afrobaromètre, Bénin 2024 ({num(f['n'])} adultes interrogés {terrain}), estimations pondérées, "
-       f"intervalles à 95 % qui respectent le plan de sondage.")
+    names = [f"{EVO_LAB[r.indicateur]} ({NOMS.get(r.modalite, r.modalite).lower()})" for r in evo_sig.itertuples()]
+    evo_txt = (f"Sur {len(evo)} comparaisons, {len(evo_sig)} seule{'s' if len(evo_sig) > 1 else ''} montre{'nt' if len(evo_sig) > 1 else ''} "
+               f"un écart sûr : {liste(names)}. Quand on fait {len(evo)} comparaisons, un seul écart « sûr » peut venir du hasard : il reste à confirmer.")
+bank_evo_txt = ("une hausse trop petite pour être sûre, qui reste dans la marge d'erreur" if not f["bank_evo_signif"]
+                else "une hausse sûre, plus grande que la marge d'erreur")
+SRC = (f"Source : Afrobaromètre, Bénin 2024 ({n_tot} adultes interrogés {terrain}). Chiffres corrigés pour représenter tout le pays ; "
+       f"fourchettes justes 95 fois sur 100.")
 FOOT = "Inclusion financière au Bénin, 2024 | Données réelles et publiques (Afrobaromètre) | Mission fictive"
 
 # ------------------------------------------------------------------ 1. support PowerPoint
 effects_rows = []
-for y, v, tel, lab in [("mm", "sexe", False, "Argent mobile : femmes"),
-                       ("mm", "sexe", True, "Argent mobile : femmes, à téléphone égal*"),
-                       ("mm", "milieu", False, "Argent mobile : milieu rural"),
-                       ("mm", "instruction", False, "Argent mobile : sans instruction (contre supérieur)"),
-                       ("bank", "sexe", False, "Banque : femmes"),
-                       ("bank", "milieu", False, "Banque : milieu rural"),
-                       ("bank", "banque_dans_zd", False, "Banque : ni banque ni microfinance dans la zone"),
-                       ("bank", "instruction", False, "Banque : sans instruction (contre supérieur)")]:
+for y, v, tel, lab in [("mm", "sexe", False, "Mobile money : femmes comparées aux hommes"),
+                       ("mm", "sexe", True, "Mobile money : femmes comparées aux hommes, en tenant compte aussi du téléphone*"),
+                       ("mm", "milieu", False, "Mobile money : campagne comparée à la ville"),
+                       ("mm", "instruction", False, "Mobile money : aucune école comparée aux études supérieures"),
+                       ("bank", "sexe", False, "Banque : femmes comparées aux hommes"),
+                       ("bank", "milieu", False, "Banque : campagne comparée à la ville"),
+                       ("bank", "banque_dans_zd", False, "Banque : zone sans banque ni microfinance, comparée à une zone qui en a une"),
+                       ("bank", "instruction", False, "Banque : aucune école comparée aux études supérieures")]:
     r = eff[(eff.indicateur == y) & (eff.variable == v) & (eff.controle_telephone == tel)].iloc[0]
     brut = f["gap_mm_tel"] if tel else r.ecart_brut
     effects_rows.append([lab, signed_pt(brut), signed_pt(r.effet_profil_egal),
-                         f"{signed_pt(r.ic_bas)} à {signed_pt(r.ic_haut)}", "Oui" if r.significatif else "Non"])
+                         marge(r.ic_bas, r.ic_haut), "Oui" if r.significatif else "Non"])
+EFF_HEAD = ["Qui est comparé", "Écart observé", "Écart entre personnes comparables", "Marge d'erreur", "Écart sûr ?"]
+rural = eff[(eff.indicateur == "mm") & (eff.variable == "milieu")].iloc[0]
+LECTURE = (f"Lecture : à la campagne, {pt(rural.ecart_brut)} de moins ont mobile money qu'en ville. Entre personnes comparables, "
+           f"il reste {pt(rural.effet_profil_egal)}, {sure_txt(rural.ic_bas, rural.ic_haut)}.")
 
-ev = evo.set_index(["indicateur", "modalite"])
+
+def para(text):
+    return {"text": text, "p": True}
+
+
 spec = {
-    "meta": {"title": "Inclusion financière au Bénin en 2024 : qui reste sans compte, et pourquoi",
+    "meta": {"title": "Inclusion financière au Bénin en 2024 : qui n'a toujours aucun compte",
              "author": AUTHOR, "footer": FOOT},
     "slides": [
-        {"type": "title", "title": "Au Bénin, l'argent mobile a pris l'avance sur la banque",
-         "subtitle": "Qui reste sans compte en 2024, et pourquoi ? Analyse pondérée de l'enquête Afrobaromètre",
+        {"type": "title", "title": "Au Bénin, mobile money touche bien plus d'adultes que la banque",
+         "subtitle": "Qui n'a toujours aucun compte en 2024 ? Analyse de l'enquête Afrobaromètre auprès de 1 200 adultes",
          "note": f"Pour : {TO}. Données réelles et publiques. {DATE}."},
-        {"type": "stats", "title": "Un adulte sur quatre n'a aucun compte à son nom",
+        {"type": "stats", "title": "Un adulte sur quatre n'a ni compte bancaire ni compte mobile money",
          "stats": [
-             {"value": pct(f["mm"]), "label": "ont un compte d'argent mobile à leur nom", "tone": "bleu"},
+             {"value": pct(f["mm"]), "label": "ont un compte mobile money à leur nom", "tone": "bleu"},
              {"value": pct(f["bank"]), "label": "ont un compte bancaire à leur nom", "tone": "nuit"},
              {"value": pct(f["aucun"]), "label": "n'ont ni l'un ni l'autre", "tone": "mauvais"},
-             {"value": pct(f["aucun_rural_f"]), "label": "des femmes du milieu rural n'ont aucun compte", "tone": "mauvais"}],
-         "takeaway": (f"{pct(f['mm_seul'])} des adultes ont l'argent mobile sans compte bancaire : aujourd'hui, "
-                      f"l'accès à un compte passe surtout par le téléphone."),
+             {"value": pct(f["aucun_rural_f"]), "label": "des femmes qui vivent à la campagne n'ont aucun compte", "tone": "mauvais"}],
+         "takeaway": (f"Plus de la moitié des adultes ({pct(f['mm_seul'])}) ont un compte mobile money mais pas de compte bancaire. "
+                      f"Aujourd'hui, c'est surtout par le téléphone que les gens ont un compte."),
          "source": SRC},
-        {"type": "process", "title": "Une enquête nationale, analysée en respectant son tirage",
+        {"type": "process", "title": "Comment ces chiffres ont été obtenus",
          "hSize": 13, "tSize": 11,
          "steps": [
-             {"h": "Données publiques", "t": f"Afrobaromètre Bénin 2024 et 2022, {num(f['n'])} adultes chaque fois. Téléchargées sans inscription, empreinte vérifiée, jamais modifiées."},
-             {"h": "Plan de sondage", "t": f"{int(f['n_strates'])} strates (département x milieu), {int(f['n_grappes'])} grappes de 8 adultes, poids national. Les grappes, absentes du fichier, sont reconstituées."},
-             {"h": "Contrôles", "t": f"Les {n_official} pourcentages publiés par Afrobaromètre sont retrouvés au dixième près. Erreurs types identiques à une bibliothèque de référence.", "focus": True},
-             {"h": "Estimations", "t": "Chaque chiffre a son intervalle à 95 % et son effectif. Les écarts entre groupes sont testés."},
-             {"h": "Ce qui va de pair", "t": f"Régression logistique pondérée : écart « à profil égal » ({PROFIL}), intervalle par jackknife."}],
-         "source": "Méthode détaillée dans le rapport méthodologique joint."},
-        {"type": "chart", "title": "L'argent mobile touche trois adultes sur quatre, la banque un sur cinq",
-         "chart": {"kind": "barH", "pct": True, "labels": ["Aucun des deux comptes", "Compte bancaire", "Compte d'argent mobile", "Téléphone portable"],
+             {"h": "Les données", "t": f"Enquête Afrobaromètre au Bénin, en 2024 et en 2022 : {n_tot} adultes chaque fois. Fichiers publics, jamais modifiés."},
+             {"h": "Le tirage", "t": f"L'enquête interroge 8 adultes dans chacun des {int(f['n_grappes'])} quartiers ou villages tirés au sort. Les marges d'erreur en tiennent compte."},
+             {"h": "La vérification", "t": f"J'ai retrouvé exactement les {n_official} pourcentages publiés par Afrobaromètre : les calculs sont justes.", "focus": True},
+             {"h": "La marge d'erreur", "t": "Chaque chiffre est donné avec sa fourchette. Un écart n'est dit « sûr » que s'il dépasse cette marge."},
+             {"h": "Comparer ce qui est comparable", "t": "Pour voir si un écart tient encore, on compare des personnes semblables : même âge, mêmes études, même métier, même lieu."}],
+         "source": "Méthode détaillée dans le rapport joint."},
+        {"type": "chart", "title": "Trois adultes sur quatre ont un compte mobile money, un sur cinq a un compte bancaire",
+         "chart": {"kind": "barH", "pct": True,
+                   "labels": ["N'ont aucun des deux comptes", "Ont un compte bancaire", "Ont un compte mobile money", "Ont un téléphone portable"],
                    "series": [{"name": "2024", "values": [round(lv.loc[k, "p"], 4) for k in ["aucun", "bank", "mm", "phone"]]}],
-                   "highlight": ["Aucun des deux comptes"], "highlightTone": "mauvais", "baseTone": "bleu", "valMax": 1},
-         "heading": "À retenir",
-         "bullets": [f"Argent mobile : {pct(f['mm'])} (de {ic(f['mm_bas'], f['mm_haut'])}).",
-                     f"Compte bancaire : {pct(f['bank'])} (de {ic(f['bank_bas'], f['bank_haut'])}).",
-                     f"Les deux : {pct(f['les_deux'])}. {pct(bank_with_mm)} des titulaires d'un compte bancaire ont aussi l'argent mobile.",
-                     f"Aucun compte : {pct(f['aucun'])}, soit environ un adulte sur quatre."],
+                   "highlight": ["N'ont aucun des deux comptes"], "highlightTone": "mauvais", "baseTone": "bleu", "valMax": 1},
+         "heading": "En clair", "boxSize": 11.5,
+         "bullets": [para(f"{pct(f['mm'])} des adultes ont un compte mobile money à leur nom. Avec la marge d'erreur, c'est entre {pct(f['mm_bas'])} et {pct(f['mm_haut'])}."),
+                     para(f"{pct(f['bank'])} ont un compte bancaire (entre {pct(f['bank_bas'])} et {pct(f['bank_haut'])})."),
+                     para(f"Presque tous ceux qui ont un compte bancaire ont aussi mobile money ({pct(bank_with_mm)})."),
+                     para(f"{pct(f['aucun'])} n'ont aucun des deux : un adulte sur quatre.")],
          "source": SRC},
-        {"type": "chart", "title": "Avec un téléphone, les femmes ont l'argent mobile presque autant que les hommes",
-         "chart": {"kind": "bar", "pct": True, "labels": ["Téléphone à leur nom", "Argent mobile (tous)", "Argent mobile (avec téléphone)"],
+        {"type": "chart", "title": f"Moins de femmes ont mobile money ; parmi celles qui ont un téléphone, l'écart avec les hommes tombe à {pt(f['gap_mm_tel'])}",
+         "chart": {"kind": "bar", "pct": True,
+                   "labels": ["Ont un téléphone à leur nom", "Ont un compte mobile money", "Ont mobile money, parmi ceux qui ont un téléphone"],
                    "series": [{"name": "Hommes", "tone": "bleu", "values": [round(f["phone_h"], 4), round(f["mm_h"], 4), round(f["mm_tel_h"], 4)]},
                               {"name": "Femmes", "tone": "neutre", "values": [round(f["phone_f"], 4), round(f["mm_f"], 4), round(f["mm_tel_f"], 4)]}],
                    "valMax": 1},
-         "heading": "Le téléphone d'abord",
-         "bullets": [f"Écart femmes et hommes sur l'argent mobile : {pt(f['gap_mm'])}.",
-                     f"Parmi ceux qui ont un téléphone : {pt(f['gap_mm_tel'])}, écart {gap_tel_sig}.",
-                     f"Environ {pt(gap_part_tel)} sur {pt(f['gap_mm'])} tiennent à l'écart de téléphone (calcul comptable, pas une cause).",
-                     menage_txt + "."],
+         "heading": "Ce que ça veut dire", "boxSize": 11,
+         "bullets": [para(f"{pct(f['mm_h'])} des hommes ont mobile money, contre {pct(f['mm_f'])} des femmes : {pt(f['gap_mm'])} d'écart."),
+                     para(f"Mais les femmes ont aussi moins souvent un téléphone : {pct(f['phone_f'])} contre {pct(f['phone_h'])}."),
+                     para(f"Parmi les personnes qui ont un téléphone, l'écart n'est plus que de {pt(f['gap_mm_tel'])} "
+                          f"({pct(f['mm_tel_f'])} contre {pct(f['mm_tel_h'])}), {gap_tel_txt}."),
+                     para(f"Pour mobile money, l'écart entre femmes et hommes va surtout avec l'écart de téléphone. Pour la banque, un écart sûr demeure entre "
+                          f"personnes comparables ({pt(f['eff_bank_femme'])} de moins pour les femmes).")],
          "source": SRC},
-        {"type": "chart", "title": "Sans instruction, près d'un adulte sur deux n'a aucun compte à son nom",
-         "chart": {"kind": "barH", "pct": True, "labels": ["Supérieur", "Secondaire", "Primaire", "Aucune instruction"],
+        {"type": "chart", "title": "Près d'un adulte sur deux qui n'est pas allé à l'école n'a aucun compte",
+         "chart": {"kind": "barH", "pct": True, "labels": ["Études supérieures", "Collège ou lycée", "École primaire", "Aucune école"],
                    "series": [{"name": "Sans aucun compte", "values": [round(g("aucun", "instruction", m), 4) for m in ["Supérieur", "Secondaire", "Primaire", "Aucune"]]}],
-                   "highlight": ["Aucune instruction"], "highlightTone": "mauvais", "baseTone": "bleu", "valMax": 0.6},
-         "heading": "Le plus grand écart",
-         "bullets": [f"Aucun compte : {pct(f['aucun_sans_instruction'])} sans instruction, {pct(f['aucun_superieur'], 0)} avec le supérieur.",
-                     f"À profil égal, ne pas avoir été à l'école va de pair avec {pt(f['eff_mm_instr'])} d'argent mobile en moins que le supérieur ({n_sup} adultes).",
-                     "Association, pas preuve de cause : l'instruction résume aussi le revenu et le métier."],
-         "source": SRC},
-        {"type": "chart", "title": f"{liste(high_names)} comptent nettement plus d'adultes sans compte",
+                   "highlight": ["Aucune école"], "highlightTone": "mauvais", "baseTone": "bleu", "valMax": 0.6},
+         "heading": "Le plus grand écart", "boxSize": 11,
+         "bullets": [para(f"Sans aucune école, {pct(f['aucun_sans_instruction'])} n'ont aucun compte. Avec des études supérieures, {pct(f['aucun_superieur'])}."),
+                     para(f"Même entre personnes semblables (même âge, même métier, même lieu...), ceux qui ne sont pas allés à l'école ont "
+                          f"{pt(f['eff_mm_instr'])} de moins de chances d'avoir mobile money que ceux qui ont fait des études supérieures."),
+                     para("Les études vont souvent avec le revenu et l'aisance à lire, que l'enquête ne mesure pas : c'est un lien, pas forcément une cause.")],
+         "source": "Aucune école : aucune scolarité ou seulement une école informelle. " + SRC},
+        {"type": "chart", "title": f"{deps(high_names, True)} comptent plus d'adultes sans aucun compte que le reste du pays",
          "chart": {"kind": "barH", "pct": True, "labels": reg.modalite.tolist()[::-1],
                    "series": [{"name": "Sans aucun compte", "values": [round(x, 4) for x in reg.p.tolist()[::-1]]}],
                    "highlight": high_names, "highlightTone": "mauvais", "baseTone": "bleu", "valMax": 0.7},
-         "heading": "Par département",
-         "bullets": [f"Bénin : {pct(nat)}. " + ", ".join(regline(h) for h in high_names) + ".",
-                     f"Nettement moins d'exclus : {liste(low)}." if low else "Aucun département nettement en dessous.",
-                     f"{reg_n} : intervalles larges. " + unsure_txt()],
-         "source": "Rouge : écart significatif à 95 % avec le reste du pays. " + SRC},
-        {"type": "table", "title": "À profil égal, l'écart rural n'est plus significatif ; celui des femmes suit le téléphone",
-         "header": ["Écart observé", "Brut", "À profil égal", "Intervalle à 95 %", "Significatif"],
-         "rows": effects_rows, "colW": [3.6, 1.1, 1.3, 2.0, 1.0], "fontSize": 11,
-         "source": f"{STAR} Profil égal : {PROFIL}. Régression logistique pondérée, jackknife sur {int(f['n_grappes'])} grappes."},
-        {"type": "chart", "title": (f"De 2022 à 2024, les hausses de la banque ({pct(f['bank_2022'])} à {pct(f['bank_2024'])}) et du téléphone "
-                                   f"({pct(f['phone_2022'])} à {pct(f['phone_2024'])}) restent dans la marge d'erreur"),
-         "chart": {"kind": "bar", "pct": True, "labels": ["Téléphone portable", "Compte bancaire"],
+         "heading": "Par département", "boxSize": 11,
+         "bullets": [para(f"Dans tout le pays, {pct(nat)} des adultes n'ont aucun compte. " + ", ".join(regline(h) for h in high_names) + "."),
+                     para(f"{deps(low, True)} en comptent moins que le reste du pays." if low else "Aucun département n'en compte moins que le reste du pays de façon sûre."),
+                     para(f"Chaque département n'a que {n_reg_min} à {n_reg_max} personnes interrogées : les chiffres sont approximatifs. " + unsure_txt())],
+         "source": "En rouge : département au-dessus du reste du pays, avec un écart plus grand que la marge d'erreur. " + SRC},
+        {"type": "table", "title": "Entre personnes comparables, l'écart lié aux études reste très fort ; celui entre ville et campagne devient incertain",
+         "header": EFF_HEAD, "rows": effects_rows, "colW": [3.7, 1.05, 1.5, 1.85, 0.9], "fontSize": 10.5,
+         "source": f"{LECTURE} Personnes comparables : même sexe, âge, études, métier, lieu et manque d'argent liquide. {STAR}"},
+        {"type": "chart", "title": "De 2022 à 2024, pas de hausse sûre pour la banque ni pour le téléphone",
+         "chart": {"kind": "bar", "pct": True, "labels": ["Ont un téléphone portable", "Ont un compte bancaire"],
                    "series": [{"name": "2022", "tone": "neutre", "values": [round(f["phone_2022"], 4), round(f["bank_2022"], 4)]},
                               {"name": "2024", "tone": "bleu", "values": [round(f["phone_2024"], 4), round(f["bank_2024"], 4)]}],
                    "valMax": 1},
-         "heading": "Une base qui bouge peu",
-         "bullets": [f"Compte bancaire : {pct(f['bank_2022'])} puis {pct(f['bank_2024'])}, écart compris entre {signed_pt(f['bank_evo_bas'])} et {signed_pt(f['bank_evo_haut'])}.",
-                     "Une hausse trop faible pour être distinguée du hasard de l'échantillon.",
-                     "L'argent mobile n'était pas demandé en 2022 : pas de tendance possible."],
-         "source": f"Source : Afrobaromètre, Bénin 2022 et 2024, deux échantillons indépendants de {num(f['n'])} adultes."},
-        {"type": "twocol", "title": "Le questionnaire mesure la possession, pas l'usage",
+         "heading": "En clair", "boxSize": 10.5,
+         "bullets": [para(f"Compte bancaire : {pct(f['bank_2022'])} en 2022, {pct(f['bank_2024'])} en 2024. Téléphone : {pct(f['phone_2022'])} puis {pct(f['phone_2024'])}."),
+                     para(f"Pour tout le pays, ces hausses restent dans la marge d'erreur : avec {n_tot} personnes interrogées, on ne peut pas affirmer qu'il y a eu une vraie hausse."),
+                     para(evo_txt),
+                     para("La question sur mobile money n'a pas été posée en 2022 : impossible de voir son évolution.")],
+         "source": f"Source : Afrobaromètre, Bénin 2022 et 2024, deux enquêtes de {n_tot} adultes chacune."},
+        {"type": "twocol", "title": "Le questionnaire dit qui a un compte, pas qui s'en sert",
          "left": {"heading": "Ce qu'il mesure bien",
-                  "bullets": ["La possession à son nom, distinguée de celle d'un proche du ménage.",
-                              "Une formulation identique pour la banque, l'argent mobile et le téléphone.",
-                              f"Très peu de « ne sait pas » sur la banque : {dk_txt}."]},
+                  "bullets": ["Il distingue le compte à son nom du compte d'un autre membre de la famille.",
+                              "Il pose la même question pour la banque, mobile money et le téléphone.",
+                              f"Presque tout le monde répond : seulement {n_dk} personnes sur {n_tot} disent « je ne sais pas » pour la banque."]},
          "right": {"heading": "Ce qu'il faudrait ajouter",
-                   "bullets": ["Les comptes de microfinance (SFD), absents du libellé « compte bancaire ».",
-                               "L'usage sur les 30 derniers jours : épargne, paiement, crédit.",
-                               "La raison de ne pas avoir de compte, pour mesurer les freins.",
-                               "La même question sur l'argent mobile à chaque vague."]},
-         "source": "Revue critique complète dans le rapport méthodologique."},
-        {"type": "table", "title": "Quatre actions, chacune mesurable et testable",
-         "header": ["Action", "Pour qui", "Indicateur de suivi", "Comment savoir si ça marche"],
-         "rows": [["S'appuyer sur l'argent mobile pour tester épargne et crédit", f"Les {pct(f['mm_seul'])} qui ont l'argent mobile sans banque", "Part des titulaires qui épargnent par ce canal", "Pilote dans quelques communes, comparées à des communes semblables"],
-                  ["Aider les femmes à avoir un téléphone et un compte à leur nom", f"Les femmes sans téléphone ({pct(1 - f['phone_f'])})", "Part des femmes avec téléphone et compte à leur nom", "Tirage au sort des villages servis en premier"],
-                  ["Concentrer les agents de terrain", f"{liste(high_names)} ; adultes sans instruction", "Part des adultes sans aucun compte", "Suivi avant et après, avec les autres départements comme repère"],
-                  ["Mesurer l'usage à la prochaine enquête", "L'équipe de suivi et évaluation", "Comptes actifs, épargne, freins déclarés", "Questions ajoutées et posées à chaque vague"]],
+                   "bullets": ["Les comptes de microfinance (caisses d'épargne et de crédit), qui ne sont pas cités.",
+                               "Si la personne s'est servie de son compte ces 30 derniers jours.",
+                               "Pourquoi la personne n'a pas de compte : coût, distance, papiers, confiance.",
+                               "La question sur mobile money à chaque enquête, pour suivre son évolution."]},
+         "source": "Revue complète du questionnaire dans le rapport joint."},
+        {"type": "table", "title": "Quatre actions, chacune avec un moyen de vérifier qu'elle marche",
+         "header": ["Action", "Pour qui", "Ce qu'on suit", "Comment savoir si ça marche"],
+         "rows": [["Tester l'épargne et le petit crédit par mobile money", f"Les {pct(f['mm_seul'])} qui ont mobile money mais pas de banque",
+                   "Part des personnes qui épargnent par mobile money", "Essai dans quelques communes, comparées à des communes semblables sans l'offre"],
+                  ["Aider les femmes à avoir un téléphone et un compte à leur nom", f"Les {pct(1 - f['phone_f'])} de femmes sans téléphone",
+                   "Part des femmes avec un téléphone et un compte à leur nom", "Tirer au sort les villages servis en premier, puis comparer"],
+                  ["Envoyer plus d'agents de terrain", f"{deps(high_names, True)} ; les adultes sans école",
+                   "Ouvertures de comptes", "Tirer au sort les communes servies en premier et suivre les ouvertures de comptes dans les données du programme"],
+                  ["Mesurer l'usage à la prochaine enquête", "L'équipe de suivi et évaluation",
+                   "Comptes utilisés, épargne, raisons de ne pas avoir de compte", "Ajouter ces questions à chaque enquête"]],
          "colW": [2.5, 2.1, 2.1, 2.3], "fontSize": 10,
-         "source": "Pistes d'action déduites des associations observées ; leur effet reste à mesurer par un pilote."},
-        {"type": "bullets", "title": "Limites : ce que ces chiffres ne disent pas",
-         "bullets": [{"text": "Possession, pas usage", "bold": True},
-                     "Un compte déclaré peut être inactif. Les comptes de microfinance ne sont pas clairement comptés.",
-                     {"text": "Association, pas cause", "bold": True},
-                     "« À profil égal » compare des adultes semblables sur les variables mesurées, pas sur tout.",
-                     {"text": "Petits effectifs par département", "bold": True},
-                     f"{reg_n} : les classements fins ne sont pas fiables.",
-                     {"text": "Grappes reconstituées", "bold": True},
-                     f"Le numéro de grappe n'est pas publié ; il est reconstitué et contrôlé ({int(f['n_grappes'])} grappes de 8)."],
-         "source": "Détail des contrôles et des sensibilités dans le rapport méthodologique."},
+         "source": "Ces actions découlent des liens observés dans l'enquête ; leur effet réel doit être mesuré par un essai."},
+        {"type": "bullets", "title": "Ce que ces chiffres ne disent pas",
+         "bullets": [{"text": "Avoir un compte, ce n'est pas s'en servir", "bold": True},
+                     para("L'enquête demande si la personne a un compte, pas si elle l'utilise. Les comptes de microfinance ne sont pas clairement comptés."),
+                     {"text": "Un lien n'est pas une cause", "bold": True},
+                     para("Comparer des personnes semblables met de côté ce qui est mesuré (âge, études, métier, lieu), pas tout le reste (revenu exact, famille...)."),
+                     {"text": "Peu de personnes par département", "bold": True},
+                     para(f"{reg_n.capitalize()} : on voit les grands écarts, pas un classement fin."),
+                     {"text": "Un détail reconstitué", "bold": True},
+                     para(f"Le fichier public ne dit pas dans quel quartier ou village chaque personne a été interrogée. "
+                          f"Je l'ai retrouvé ({int(f['n_grappes'])} groupes de 8 personnes) et vérifié.")],
+         "source": "Détail des vérifications dans le rapport joint."},
     ],
 }
 spec = nb(spec)
 if CAN_BUILD:
     build_deck(spec, DECK, "contenu_support.json")
+
 
 # ------------------------------------------------------------------ 2. note d'une page
 def note_chart():
@@ -305,78 +346,79 @@ def note_chart():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.family": "Calibri", "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(figsize=(4.0, 3.3))
-    labs = ["Téléphone", "Argent\nmobile", "Argent mobile\n(avec téléphone)"]
+    fig, ax = plt.subplots(figsize=(4.0, 3.4))
+    labs = ["Ont un\ntéléphone", "Ont\nmobile money", "Ont mobile money,\nparmi ceux qui ont\nun téléphone"]
     h = [f["phone_h"], f["mm_h"], f["mm_tel_h"]]
     w = [f["phone_f"], f["mm_f"], f["mm_tel_f"]]
     for i, (vals, col, name) in enumerate([(h, "#1F4E79", "Hommes"), (w, "#A9C1DA", "Femmes")]):
         xs = [k + (i - 0.5) * 0.4 for k in range(3)]
         ax.bar(xs, vals, width=0.38, color=col, label=name)
         for x, v in zip(xs, vals):
-            ax.text(x, v + 0.02, f"{v * 100:.0f}", ha="center", fontsize=12, color="#14213D")
-    ax.set_xticks(range(3), labs, fontsize=11.5)
+            ax.text(x, v + 0.02, f"{v * 100:.0f} %", ha="center", fontsize=11, color="#14213D")
+    ax.set_xticks(range(3), labs, fontsize=10.5)
     ax.set_ylim(0, 1.12); ax.set_yticks([]); ax.spines["left"].set_visible(False)
     ax.legend(frameon=False, ncol=2, fontsize=11, loc="upper center", bbox_to_anchor=(0.5, 1.13))
+    fig.suptitle("Avec un téléphone, les femmes ont presque\nautant mobile money que les hommes", fontsize=12, fontweight="bold",
+                 color="#14213D", x=0.02, ha="left")
     fig.tight_layout()
     return chart_png(fig)
 
 
 memo = dict(
-    title="Note : qui reste sans compte au Bénin en 2024, et pourquoi ?",
+    title="Note : qui n'a toujours aucun compte au Bénin en 2024 ?",
     topic="Inclusion financière au Bénin", date=DATE, to=TO, sender=f"{AUTHOR}, analyste",
-    subject=f"Comptes bancaires et d'argent mobile des adultes, enquête Afrobaromètre 2024 ({num(f['n'])} adultes)",
-    bottom_line=(f"L'accès à un compte passe d'abord par le téléphone : <b>{pct(f['mm'])} des adultes ont un compte d'argent mobile à leur nom, "
-                 f"{pct(f['bank'])} un compte bancaire</b>. Mais <b class=\"o\">{pct(f['aucun'])} n'ont aucun compte</b>, et "
-                 f"{pct(f['aucun_rural_f'])} des femmes du milieu rural. Chez les femmes, l'écart d'argent mobile va de pair avec un écart de téléphone : "
-                 f"{pct(f['phone_f'])} en ont un à leur nom, contre {pct(f['phone_h'])} des hommes."),
+    subject=f"Comptes bancaires et comptes mobile money des adultes, enquête Afrobaromètre 2024 ({n_tot} adultes)",
+    bottom_line=(f"Au Bénin, <b>{pct(f['mm'])} des adultes ont un compte mobile money à leur nom, contre {pct(f['bank'])} pour un compte bancaire</b>. "
+                 f"Mais <b class=\"o\">un adulte sur quatre ({pct(f['aucun'])}) n'a aucun compte</b>, et c'est {pct(f['aucun_rural_f'])} chez les femmes "
+                 f"qui vivent à la campagne. Les femmes ont moins souvent mobile money, et aussi moins souvent un téléphone à leur nom "
+                 f"({pct(f['phone_f'])} contre {pct(f['phone_h'])} des hommes)."),
     findings=[
-        ("La banque reste minoritaire.", f"{pct(f['mm_seul'])} des adultes ont l'argent mobile sans compte bancaire. Le compte bancaire "
-         f"passe de {pct(f['bank_2022'])} en 2022 à {pct(f['bank_2024'])} en 2024, {bank_evo_txt}."),
-        ("L'écart femmes et hommes suit le téléphone.", f"Les femmes ont moins souvent l'argent mobile ({pct(f['mm_f'])} contre {pct(f['mm_h'])}), "
-         f"mais parmi celles et ceux qui ont un téléphone, l'écart tombe à {pt(f['gap_mm_tel'])}, {gap_tel_sig}. "
-         f"{menage_txt}."),
-        ("L'instruction et le lieu comptent.", f"Sans instruction, {pct(f['aucun_sans_instruction'])} n'ont aucun compte. "
-         f"À profil égal, l'écart entre ville et campagne n'est plus significatif. Plus d'exclus dans {liste(high_names)} : {regline(high_names[0])}."),
+        ("Mobile money a pris l'avance sur la banque.", f"{pct(f['mm_seul'])} des adultes ont mobile money mais pas de compte bancaire. "
+         f"Le compte bancaire passe de {pct(f['bank_2022'])} en 2022 à {pct(f['bank_2024'])} en 2024 : {bank_evo_txt}."),
+        ("Pour mobile money, l'écart entre femmes et hommes va avec le téléphone.", f"{pct(f['mm_f'])} des femmes ont mobile money, contre {pct(f['mm_h'])} des hommes. "
+         f"Parmi les personnes qui ont un téléphone, l'écart n'est plus que de {pt(f['gap_mm_tel'])} ({pct(f['mm_tel_f'])} contre {pct(f['mm_tel_h'])}), "
+         f"{gap_tel_txt}. Pour la banque, un écart sûr demeure ({pt(f['eff_bank_femme'])} de moins pour les femmes, entre personnes comparables)."),
+        ("Le plus grand écart est lié aux études.", f"Parmi les adultes qui ne sont pas allés à l'école, {pct(f['aucun_sans_instruction'])} n'ont aucun compte. "
+         f"Entre personnes comparables, l'écart entre ville et campagne devient trop petit pour être sûr. Les départements qui comptent le plus d'adultes sans compte : "
+         + ", ".join(regline(h) for h in high_names) + "."),
     ],
     chart=note_chart(),
-    chart_caption="Part des adultes, en %, 2024. Hommes en bleu foncé, femmes en bleu clair.",
+    chart_caption="Part des adultes en 2024. Hommes en bleu foncé, femmes en bleu clair.",
     recommendations=[
-        ("S'appuyer sur l'argent mobile,", f"le canal qui atteint déjà {pct(f['mm'])} des adultes : tester épargne et petit crédit dans quelques communes pilotes, comparées à d'autres. L'enquête ne mesure pas cette demande : le pilote la vérifie."),
-        ("Pour les femmes, commencer par le téléphone :", "un téléphone et un compte à leur nom, avec un tirage au sort des villages servis en premier pour mesurer l'effet."),
-        (f"Concentrer les agents de terrain dans {liste(high_names)}", "et auprès des adultes sans instruction ; suivre la part d'adultes sans aucun compte."),
-        ("Mesurer l'usage à la prochaine enquête :", "comptes de microfinance, usage sur 30 jours, raisons de ne pas avoir de compte."),
+        ("Tester l'épargne et le petit crédit par mobile money,", f"le canal qui touche déjà {pct(f['mm'])} des adultes. Commencer dans quelques communes "
+         "et les comparer à d'autres : l'enquête ne dit pas si les gens en veulent, l'essai le dira."),
+        ("Pour les femmes, commencer par le téléphone :", "aider à avoir un téléphone et un compte à leur nom ; tirer au sort les villages servis en premier pour mesurer l'effet."),
+        (f"Envoyer plus d'agents de terrain dans {deps(high_names)}", "et vers les adultes qui ne sont pas allés à l'école ; tirer au sort les communes servies en premier et suivre les ouvertures de comptes."),
+        ("À la prochaine enquête, mesurer l'usage :", "comptes de microfinance, utilisation sur 30 jours, raisons de ne pas avoir de compte."),
     ],
-    base_and_limits=(f"Afrobaromètre, Bénin, {num(f['n'])} adultes interrogés {terrain} (et janvier 2022 pour l'évolution). "
-                     f"Estimations pondérées, intervalles à 95 % tenant compte des {int(f['n_strates'])} strates et des {int(f['n_grappes'])} grappes. "
-                     f"Possession déclarée, pas usage ; associations, pas causes ; {reg_n}."),
+    base_and_limits=(f"Afrobaromètre, Bénin : {n_tot} adultes interrogés {terrain} (et en janvier 2022 pour l'évolution). "
+                     f"Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100, qui tiennent compte du tirage par quartier et village. "
+                     f"L'enquête dit qui a un compte, pas qui s'en sert. Les liens observés ne sont pas des causes. {reg_n.capitalize()} : chiffres approximatifs."),
 )
 if CAN_BUILD:
     build_memo(NOTE, **nb(memo))
 
 
-# ------------------------------------------------------------------ 3. rapport méthodologique
+# ------------------------------------------------------------------ 3. rapport détaillé
 def img(name, caption):
     b = base64.b64encode((FIG / name).read_bytes()).decode()
     return f'<figure><img src="data:image/png;base64,{b}"><figcaption>{caption}</figcaption></figure>'
 
 
-def table(df, cols=None, fmt=None):
+def table(df, cols=None):
     cols = cols or list(df.columns)
-    fmt = fmt or {}
     head = "".join(f"<th>{escape(str(c))}</th>" for c in cols)
-    body = ""
-    for _, r in df.iterrows():
-        body += "<tr>" + "".join(f"<td>{fmt[c](r[c]) if c in fmt else escape(str(r[c]))}</td>" for c in cols) + "</tr>"
+    body = "".join("<tr>" + "".join(f"<td>{escape(str(r[c]))}</td>" for c in cols) + "</tr>" for _, r in df.iterrows())
     return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
 
 def group_table(ind, groupes):
     t = grp[(grp.indicateur == ind) & (grp.groupe.isin(groupes))].copy()
-    t["Estimation"] = t.p.map(lambda x: pct(x, 1))
-    t["Intervalle à 95 %"] = [ic(a, b, 1) for a, b in zip(t.ic_bas, t.ic_haut)]
-    t["Effectif"] = t.n.map(lambda x: num(x))
-    t = t.rename(columns={"modalite": "Groupe"})
-    return table(t, ["Groupe", "Estimation", "Intervalle à 95 %", "Effectif"])
+    t["Groupe"] = t.modalite.map(lambda m: NOMS.get(m, m))
+    t["Sans aucun compte"] = t.p.map(lambda x: pct(x, 1))
+    t["Marge d'erreur"] = [ic(a, b, 1) for a, b in zip(t.ic_bas, t.ic_haut)]
+    t["Personnes interrogées"] = t.n.map(lambda x: num(x))
+    return table(t, ["Groupe", "Sans aucun compte", "Marge d'erreur", "Personnes interrogées"])
 
 
 REPORT_CSS = """
@@ -395,174 +437,191 @@ figure img { width: 100%; }
 figcaption { font-size: 8.5pt; color: #4A5568; }
 .pb { page-break-before: always; }
 ul, ol { margin: 2px 0 6px 0; padding-left: 20px; }
-li { margin-bottom: 3px; }
+li { margin-bottom: 4px; }
 .small { font-size: 8.5pt; color: #4A5568; }
 """
 
 ok_rows = ctl.copy()
 ok_rows["Année"] = ok_rows.annee.astype(int)
-ok_rows = ok_rows.rename(columns={"controle": "Contrôle", "attendu": "Attendu", "obtenu": "Obtenu", "resultat": "Résultat"})
+ok_rows = ok_rows.rename(columns={"controle": "Vérification", "attendu": "Attendu", "obtenu": "Obtenu", "resultat": "Résultat"})
 n_ok, n_all = int((ctl.resultat == "OK").sum()), len(ctl)
 var_line = ""
 if var_chk is not None:
-    var_line = (f"<p>Second avis sur les erreurs types : les {len(var_chk)} estimations de contrôle (4 indicateurs, ensemble, par sexe et par milieu) "
-                f"sont identiques à celles de la bibliothèque samplics (écart maximal {var_chk.ecart_max.max():.0e}). Ce second avis valide le calcul, "
-                f"pas la reconstitution des grappes, puisqu'il utilise les mêmes grappes. Celle-ci est contrôlée à part : le seul poids de zone "
-                f"retrouve déjà {solid}.</p>")
+    var_line = (f"<p><b>Deuxième vérification des marges d'erreur.</b> Sur {len(var_chk)} chiffres (4 indicateurs, pour tout le pays, par sexe "
+                f"et par milieu), mes calculs donnent exactement les mêmes marges que la bibliothèque spécialisée samplics. Cela vérifie le calcul, "
+                f"pas le regroupement par village, qui est vérifié à part (section 3).</p>")
 
+SENS_LAB = [("Référence", "Choix retenu (poids officiel, « je ne sais pas » compté comme non)"),
+            ("Sans les", "En retirant les « je ne sais pas » et les refus"),
+            ("Poids de ZD", "Avec un autre poids (poids de zone)"),
+            ("Sans pondération", "Sans aucun poids")]
 sens_t = sens.copy()
-sens_t["Estimation"] = sens_t.p.map(lambda x: pct(x, 1))
-sens_t["Indicateur"] = sens_t.indicateur.map({"bank": "Compte bancaire", "mm": "Argent mobile", "aucun": "Aucun compte"})
-sens_t = sens_t.rename(columns={"variante": "Variante"})
+sens_t["Chiffre obtenu"] = sens_t.p.map(lambda x: pct(x, 1))
+sens_t["Indicateur"] = sens_t.indicateur.map({"bank": "Compte bancaire", "mm": "Compte mobile money", "aucun": "Aucun compte"})
+sens_t["Choix"] = sens_t.variante.map(lambda v: next(b for a, b in SENS_LAB if v.startswith(a)))
+sens_t = sens_t.sort_values(["Indicateur", "Choix"])
 
-eff_t = pd.DataFrame(effects_rows, columns=["Écart observé", "Brut", "À profil égal", "Intervalle à 95 %", "Significatif"])
+eff_t = pd.DataFrame(effects_rows, columns=EFF_HEAD)
 evo_t = evo.copy()
 evo_t["Indicateur"] = evo_t.indicateur.map({"bank": "Compte bancaire", "phone": "Téléphone"})
+evo_t["Groupe"] = evo_t.modalite.map(lambda m: NOMS.get(m, m))
 evo_t["2022"] = evo_t.p_2022.map(lambda x: pct(x, 1))
 evo_t["2024"] = evo_t.p_2024.map(lambda x: pct(x, 1))
 evo_t["Écart"] = evo_t["diff"].map(lambda x: signed_pt(x, 1))
-evo_t["Intervalle de l'écart"] = [f"{signed_pt(a, 1)} à {signed_pt(b, 1)}" for a, b in zip(evo_t.ic_bas, evo_t.ic_haut)]
-evo_t["Significatif"] = evo_t.significatif.map({True: "Oui", False: "Non"})
-evo_t = evo_t.rename(columns={"modalite": "Groupe"})
+evo_t["Marge d'erreur de l'écart"] = [marge(a, b, 1) for a, b in zip(evo_t.ic_bas, evo_t.ic_haut)]
+evo_t["Écart sûr ?"] = evo_t.significatif.map({True: "Oui", False: "Non"})
 
-cb = codebook[codebook.annee == 2024].rename(columns={"variable_source": "Question", "variable_analyse": "Variable d'analyse", "libelle": "Libellé"})
+cb = codebook[codebook.annee == 2024].rename(columns={"variable_source": "Question", "variable_analyse": "Variable d'analyse", "libelle": "Libellé du fichier source"})
 rc = recodes.rename(columns={"variable_analyse": "Variable", "regle_de_recodage": "Règle"})
 sens_dk = float(sens[sens.variante.str.startswith("Sans les")].p.iloc[0])
-deff_txt = f"{num(f['deff_bank'], 1)} pour le compte bancaire et {num(f['deff_mm'], 1)} pour l'argent mobile"
 mm_half = (f["mm_haut"] - f["mm_bas"]) / 2
 
 critique_items = [
-    ("Le libellé « compte bancaire » ne cite pas la microfinance.",
-     "Au Bénin, beaucoup d'adultes épargnent ou empruntent dans une caisse ou une institution de microfinance (SFD). "
-     "Un enquêté peut ne pas compter ce compte comme « bancaire » : l'accès formel est peut-être sous-estimé. "
-     "Proposition : « un compte dans une banque, une caisse ou une institution de microfinance »."),
-    ("Un compte est rangé parmi les biens possédés.",
-     "La question 90 liste radio, télévision, voiture ou moto, ordinateur, compte bancaire, téléphone portable et compte d'argent mobile. "
-     "Elle mesure la possession, pas l'usage : "
-     "un compte ouvert et jamais utilisé compte autant qu'un compte actif. Proposition : ajouter « l'avez-vous utilisé ces 30 derniers jours ? »."),
-    ("La possession par un proche est bien distinguée.",
-     f"La modalité « quelqu'un d'autre dans le ménage en possède » est précieuse : {menage_txt}. Elle ne dit pas si elles utilisent ce compte : "
-     f"une question sur l'usage d'un compte partagé compléterait l'information. À garder."),
-    ("Aucune question sur les freins.",
-     "On sait qui n'a pas de compte, pas pourquoi selon l'enquêté (coût, distance, papiers, confiance). L'analyse « à profil égal » "
-     "remplace en partie cette question, sans la valoir. Proposition : une question à choix multiples sur les raisons."),
-    ("L'argent mobile n'était pas demandé en 2022.",
-     "Impossible de suivre son évolution. Une question posée à chaque vague, avec la même formulation, permettrait une tendance."),
-    ("Les « ne sait pas » sont rares mais ambigus.",
-     f"{dk_txt} répondent « ne sait pas » ou refusent pour le compte bancaire. On ne sait pas s'ils hésitent sur eux-mêmes ou sur le ménage. "
-     f"Les compter comme « non » (règle des tableaux officiels) ou les retirer change peu le résultat : {pct(f['bank'], 1)} contre {pct(sens_dk, 1)}."),
+    ("Le mot « compte bancaire » ne cite pas la microfinance.",
+     "Au Bénin, beaucoup de gens épargnent ou empruntent dans une caisse ou une institution de microfinance. Une personne peut ne pas appeler "
+     "ce compte « bancaire » : l'accès réel est peut-être sous-estimé. Proposition : dire « un compte dans une banque, une caisse ou une "
+     "institution de microfinance »."),
+    ("Le compte est rangé avec les objets possédés.",
+     "La question 90 liste radio, télévision, voiture ou moto, ordinateur, compte bancaire, téléphone portable et compte mobile money. "
+     "Elle dit qui possède, pas qui utilise : un compte jamais utilisé compte autant qu'un compte actif. "
+     "Proposition : ajouter « l'avez-vous utilisé ces 30 derniers jours ? »."),
+    ("La question distingue bien le compte d'un proche.",
+     f"La réponse « quelqu'un d'autre dans le ménage en possède un » est précieuse : {menage_txt}. Elle ne dit pas si ces personnes "
+     f"utilisent ce compte : une question sur l'usage d'un compte partagé compléterait l'information. À garder."),
+    ("Aucune question sur les raisons.",
+     "On sait qui n'a pas de compte, pas pourquoi selon la personne (coût, distance, papiers, confiance). Comparer des personnes semblables "
+     "aide, mais ne remplace pas cette question. Proposition : une question à choix multiples sur les raisons."),
+    ("Mobile money n'était pas demandé en 2022.",
+     "Impossible de suivre son évolution. Il faudrait poser la même question, avec les mêmes mots, à chaque enquête."),
+    ("Peu de « je ne sais pas », mais ambigus.",
+     f"{dk_txt} répondent « je ne sais pas » ou refusent pour le compte bancaire. On ne sait pas s'ils hésitent pour eux-mêmes ou pour leur "
+     f"famille. Les compter comme « non » (règle des tableaux officiels) ou les retirer change peu le résultat : {pct(f['bank'], 1)} contre {pct(sens_dk, 1)}."),
 ]
 
-html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport méthodologique : qui reste sans compte au Bénin en 2024, et pourquoi ?</title><style>{REPORT_CSS}</style></head><body>
-<h1>Qui reste sans compte au Bénin en 2024, et pourquoi ?</h1>
-<div class="sub">Rapport méthodologique | Analyse pondérée de l'enquête Afrobaromètre (Bénin, 2024 et 2022) | <span style="white-space:nowrap">{AUTHOR}</span> | {DATE}<br>
+e_mm_f, e_mm_ft = f["eff_mm_femme"], f["eff_mm_femme_tel"]
+html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport : qui n'a toujours aucun compte au Bénin en 2024 ?</title><style>{REPORT_CSS}</style></head><body>
+<h1>Qui n'a toujours aucun compte au Bénin en 2024 ?</h1>
+<div class="sub">Rapport détaillé et méthode | Enquête Afrobaromètre, Bénin 2024 et 2022 | <span style="white-space:nowrap">{AUTHOR}</span> | {DATE}<br>
 Pour : {TO}. Données réelles et publiques.</div>
 
 <div class="box"><b>En bref.</b>
 <ul>
-<li>{pct(f['mm'])} des adultes ont un compte d'argent mobile à leur nom (de {ic(f['mm_bas'], f['mm_haut'])}), {pct(f['bank'])} un compte bancaire (de {ic(f['bank_bas'], f['bank_haut'])}).</li>
-<li>{pct(f['aucun'])} n'ont aucun compte à leur nom ; {pct(f['aucun_rural_f'])} des femmes du milieu rural, {pct(f['aucun_urbain_h'])} des hommes du milieu urbain.</li>
-<li>L'écart femmes et hommes sur l'argent mobile ({pt(f['gap_mm'])}) tombe à {pt(f['gap_mm_tel'])}, {gap_tel_sig}, parmi celles et ceux qui ont un téléphone. Chez les femmes, l'écart d'argent mobile va de pair avec un écart de téléphone : {pct(f['phone_f'])} en ont un à leur nom, contre {pct(f['phone_h'])} des hommes.</li>
-<li>À profil égal, le plus grand écart oppose les adultes sans instruction à ceux du supérieur ; l'écart entre ville et campagne n'est plus significatif ; les zones sans banque ni microfinance comptent moins de comptes bancaires, sans que le sens du lien soit établi.</li>
+<li>{pct(f['mm'])} des adultes ont un compte mobile money à leur nom (marge d'erreur : {ic(f['mm_bas'], f['mm_haut'])}). {pct(f['bank'])} ont un compte bancaire ({ic(f['bank_bas'], f['bank_haut'])}).</li>
+<li>{pct(f['aucun'])} n'ont aucun des deux. C'est {pct(f['aucun_rural_f'])} chez les femmes qui vivent à la campagne, et {pct(f['aucun_urbain_h'])} chez les hommes qui vivent en ville.</li>
+<li>Les femmes ont moins souvent mobile money que les hommes ({pct(f['mm_f'])} contre {pct(f['mm_h'])}), et aussi moins souvent un téléphone à leur nom ({pct(f['phone_f'])} contre {pct(f['phone_h'])}). Parmi les personnes qui ont un téléphone, l'écart n'est plus que de {pt(f['gap_mm_tel'])}, {gap_tel_txt}.</li>
+<li>Entre personnes comparables, le plus grand écart sépare les adultes qui ne sont pas allés à l'école de ceux qui ont fait des études supérieures. L'écart entre ville et campagne devient trop petit pour être sûr.</li>
 <li>De 2022 à 2024, le compte bancaire passe de {pct(f['bank_2022'])} à {pct(f['bank_2024'])} : {bank_evo_txt}.</li>
 </ul></div>
 
-<h2>1. La question et la décision</h2>
-<p>Un programme d'inclusion financière veut savoir par quel canal atteindre les adultes qui n'ont pas de compte, et qui viser en premier.
-Trois questions : combien d'adultes ont un compte, et lequel ? Qui n'en a aucun ? Les écarts observés tiennent-ils encore à profil égal ?
-L'enquête ne demande pas aux adultes pourquoi ils n'ont pas de compte : ici, « pourquoi » veut dire ce qui va de pair avec l'absence de compte, à profil égal.</p>
+<div class="box"><b>Quatre mots utilisés dans ce rapport.</b>
+<ul>
+<li><b>Marge d'erreur.</b> Avec {n_tot} personnes interrogées, chaque pourcentage est une estimation. La fourchette donnée contient la vraie valeur 95 fois sur 100 (les statisticiens disent « intervalle de confiance à 95 % »).</li>
+<li><b>Écart sûr.</b> Un écart plus grand que sa marge d'erreur (on dit aussi « significatif »). Un écart « trop petit pour être sûr » peut exister, mais l'enquête ne permet pas de l'affirmer.</li>
+<li><b>Personnes comparables.</b> On compare des personnes qui ont le {COMPARABLES}. Cela montre si un écart tient encore quand ces différences sont mises de côté (les statisticiens disent « à profil égal »).</li>
+<li><b>Point.</b> 81 % contre 65 %, c'est 16 points d'écart.</li>
+</ul></div>
+
+<h2>1. La question</h2>
+<p>Un programme d'inclusion financière veut savoir par où atteindre les adultes qui n'ont pas de compte, et qui viser en premier.
+Trois questions : combien d'adultes ont un compte, et lequel ? Qui n'en a aucun ? Les écarts observés tiennent-ils encore entre personnes comparables ?</p>
+<p>L'enquête ne demande pas aux gens pourquoi ils n'ont pas de compte. Ici, « pourquoi » veut donc dire : quels profils vont de pair avec l'absence de compte, entre personnes comparables.</p>
 
 <h2>2. Les données</h2>
 <table><tbody>
-<tr><td><b>Source</b></td><td>Afrobaromètre, enquêtes Bénin série 10 (2024) et série 9 (2022), partenaire national IREG. Fichiers publics, téléchargés sans inscription ; usage libre avec citation de la source.</td></tr>
-<tr><td><b>Terrain</b></td><td>2024 : {terrain}, d'après les dates d'entretien du fichier (le résumé officiel indique du 29 janvier au 9 février). 2022 : du {date_fr(f['terrain_debut_2022'])} au {date_fr(f['terrain_fin_2022'])}.</td></tr>
-<tr><td><b>Population</b></td><td>Adultes de 18 ans et plus, {num(f['n'])} entretiens en face à face par vague, en français et en langues nationales.</td></tr>
-<tr><td><b>Une ligne</b></td><td>Un adulte interrogé.</td></tr>
-<tr><td><b>Questions utilisées</b></td><td>Q90E compte bancaire, Q90F téléphone portable, Q90G compte d'argent mobile (2024 seulement), sexe, âge, instruction, emploi principal, manque de revenus en espèces, département, milieu, présence d'une banque ou d'une microfinance dans la zone (observée par l'enquêteur).</td></tr>
+<tr><td><b>Source</b></td><td>Afrobaromètre, enquêtes au Bénin de 2024 (série 10) et de 2022 (série 9), réalisées avec le partenaire national IREG. Fichiers publics, téléchargés sans inscription ; usage libre en citant la source.</td></tr>
+<tr><td><b>Dates</b></td><td>2024 : {terrain}, d'après les dates d'entretien du fichier (le résumé officiel indique du 29 janvier au 9 février). 2022 : du {date_fr(f['terrain_debut_2022'])} au {date_fr(f['terrain_fin_2022'])}.</td></tr>
+<tr><td><b>Qui</b></td><td>Adultes de 18 ans et plus, {n_tot} entretiens en face à face à chaque enquête, en français et en langues nationales.</td></tr>
+<tr><td><b>Questions utilisées</b></td><td>Q90E compte bancaire, Q90F téléphone portable, Q90G compte mobile money (posée en 2024 seulement), sexe, âge, études, métier, manque d'argent liquide, département, ville ou campagne, et présence d'une banque ou d'une microfinance dans la zone (notée par l'enquêteur).</td></tr>
 <tr><td><b>Ce qui manque</b></td><td>L'usage des comptes, les comptes de microfinance nommés comme tels, le revenu, les raisons de ne pas avoir de compte.</td></tr>
 </tbody></table>
 
-<h2>3. Le plan de sondage, et pourquoi il change les marges d'erreur</h2>
-<p>Afrobaromètre tire d'abord des zones de dénombrement (ZD) dans chaque département et chaque milieu, puis 8 adultes par zone. Deux adultes d'une même zone se ressemblent plus que deux adultes pris au hasard :
-l'échantillon contient donc moins d'information qu'un tirage simple de {num(f['n'])} personnes. Le poids national <i>withinwt_hh</i> corrige les différences de probabilité de tirage.</p>
-<p><b>Les grappes ne sont pas dans le fichier public.</b> Je les ai reconstituées : les 8 adultes d'une zone partagent les mêmes observations de terrain (variables EA_*), la même commune, le même milieu et le même poids de zone.
-La combinaison donne exactement {int(f['n_grappes'])} grappes de 8, chacune dans une seule strate, avec au moins 2 grappes par strate ({int(f['n_strates'])} strates).</p>
-<p>Conséquence : l'effet de plan vaut {deff_txt}. Sur l'argent mobile, la marge réelle est de ±{num(mm_half * 100, 1)} points, plus large que les ±3 points annoncés par Afrobaromètre, qui correspondent au calcul d'un tirage simple pour une proportion de 50 %.</p>
-<p><b>Méthodes.</b> Proportions et écarts entre groupes : linéarisation de Taylor, en traitant chaque sous-groupe comme un domaine (toutes les grappes restent dans le calcul).
-Écarts « à profil égal » : régression logistique pondérée, puis écart moyen des probabilités prédites ; intervalle par jackknife (une grappe retirée à la fois, {n_reps} répétitions).
-Évolution 2022 à 2024 : deux échantillons indépendants, variances additionnées.</p>
+<h2>3. Comment l'enquête choisit les personnes, et pourquoi ça compte</h2>
+<p>Afrobaromètre ne tire pas {n_tot} personnes au hasard dans tout le pays. Il tire d'abord {int(f['n_grappes'])} quartiers ou villages, répartis par département et par milieu, puis interroge 8 adultes dans chacun.
+Des voisins se ressemblent : 8 personnes d'un même village apportent moins d'information que 8 personnes prises un peu partout. Les marges d'erreur doivent donc être plus larges que pour un tirage entièrement au hasard.
+Chaque personne a aussi un poids, pour que l'échantillon représente bien tout le pays.</p>
+<p><b>Une difficulté : le fichier public ne dit pas dans quel village chaque personne a été interrogée.</b> Je l'ai retrouvé : les 8 personnes d'un même village partagent les mêmes observations notées par l'enquêteur (route, école, banque...), la même commune et le même poids.
+On obtient exactement {int(f['n_grappes'])} groupes de 8, chacun dans un seul département et un seul milieu, comme le prévoit le plan de l'enquête. Vérification par une autre voie : le poids seul retrouve déjà {solid}.</p>
+<p><b>Conséquence.</b> Sur mobile money, la marge d'erreur réelle est de ±{num(mm_half * 100, 1)} points, plus large que les ±3 points annoncés par Afrobaromètre, qui sont calculés comme pour un tirage entièrement au hasard et pour un pourcentage de 50 %.</p>
+<p class="small"><b>Pour les lecteurs techniques.</b> Strates : département x milieu ({int(f['n_strates'])} strates). Poids national <i>withinwt_hh</i>. Effet de plan : {num(f['deff_bank'], 1)} pour le compte bancaire, {num(f['deff_mm'], 1)} pour mobile money.
+Proportions et écarts entre groupes : linéarisation de Taylor, chaque sous-groupe traité comme un domaine (toutes les grappes restent dans le calcul de la variance).
+Comparaisons entre personnes comparables : régression logistique pondérée, puis écart moyen des probabilités prédites ; marge d'erreur par jackknife (une grappe retirée à la fois, {n_reps} répétitions).
+Évolution de 2022 à 2024 : deux échantillons indépendants, variances additionnées.</p>
 
-<h2>4. Contrôles de qualité</h2>
-<p>{n_ok} contrôles sur {n_all} réussis. Les plus importants : les {n_official} pourcentages publiés par Afrobaromètre dans son résumé officiel des résultats sont retrouvés au dixième près, ce qui valide la pondération et les recodages.</p>
-{table(ok_rows, ["Année", "Contrôle", "Attendu", "Obtenu", "Résultat"])}
+<h2>4. Les vérifications</h2>
+<p>{n_ok} vérifications sur {n_all} sont réussies. La plus importante : les {n_official} pourcentages publiés par Afrobaromètre dans son résumé officiel sont retrouvés exactement, au dixième près. Cela prouve que les poids et les recodages sont justes.</p>
+{table(ok_rows, ["Année", "Vérification", "Attendu", "Obtenu", "Résultat"])}
 {var_line}
-<h3>Sensibilité aux choix de traitement</h3>
-{table(sens_t, ["Indicateur", "Variante", "Estimation"])}
-<p class="small">Le poids de zone (ancien poids) et l'absence de pondération donnent des niveaux proches ; le poids withinwt_hh est retenu car c'est celui des chiffres officiels.</p>
+<h3>Les chiffres changent-ils si l'on fait d'autres choix ?</h3>
+{table(sens_t, ["Indicateur", "Choix", "Chiffre obtenu"])}
+<p class="small">Les autres choix donnent des chiffres proches. Le poids officiel est retenu, car c'est celui des chiffres publiés par Afrobaromètre.</p>
 
 <h2 class="pb">5. Résultats</h2>
-<h3>5.1 L'argent mobile a pris l'avance sur la banque</h3>
-{img("01_niveaux_2024.png", "Part des adultes qui possèdent à leur nom chaque produit, 2024.")}
-<p>{pct(f['mm_seul'])} des adultes ont l'argent mobile sans compte bancaire, {pct(f['les_deux'])} ont les deux. {pct(bank_with_mm)} des titulaires d'un compte bancaire ont aussi l'argent mobile : la banque s'ajoute au téléphone, elle ne le remplace pas.</p>
-<h3>5.2 Les femmes : le téléphone d'abord</h3>
-{img("02_genre_telephone.png", "Téléphone et argent mobile selon le sexe, 2024.")}
-<p>Les femmes ont moins souvent un téléphone à leur nom ({pct(f['phone_f'])} contre {pct(f['phone_h'])}). Parmi les adultes qui en ont un, l'écart sur l'argent mobile n'est plus que de {pt(f['gap_mm_tel'])}
-(intervalle de {signed_pt(f['gap_mm_tel_bas'])} à {signed_pt(f['gap_mm_tel_haut'])}). Sans téléphone, seules {pct(f['mm_sanstel_f'])} des femmes ont l'argent mobile. {menage_txt}.</p>
-<p>{compte_txt} Pour la banque, l'écart femmes et hommes reste présent à profil égal ({signed_pt(f['eff_bank_femme'])}).</p>
+<h3>5.1 Mobile money a pris l'avance sur la banque</h3>
+{img("01_niveaux_2024.png", "Part des adultes qui ont chaque produit à leur nom, 2024.")}
+<p>{pct(f['mm_seul'])} des adultes ont mobile money mais pas de compte bancaire ; {pct(f['les_deux'])} ont les deux. Parmi ceux qui ont un compte bancaire, {pct(bank_with_mm)} ont aussi mobile money : la banque vient en plus du téléphone, elle ne le remplace pas.</p>
+
+<h3>5.2 Femmes et hommes : pour mobile money, l'écart va avec le téléphone</h3>
+{img("02_genre_telephone.png", "Téléphone et mobile money selon le sexe, 2024.")}
+<p>Les femmes ont moins souvent un téléphone à leur nom : {pct(f['phone_f'])} contre {pct(f['phone_h'])} des hommes. Or sans téléphone, presque personne n'a mobile money : c'est le cas de {pct(f['mm_sanstel_f'])} des femmes sans téléphone.
+Parmi les personnes qui ont un téléphone, {pct(f['mm_tel_f'])} des femmes et {pct(f['mm_tel_h'])} des hommes ont mobile money : {pt(f['gap_mm_tel'])} d'écart, {gap_tel_txt} (marge {marge(f['gap_mm_tel_bas'], f['gap_mm_tel_haut'])}).</p>
+<p>{compte_txt}</p>
+<p>Autre résultat : {menage_txt}. Pour la banque, l'écart entre femmes et hommes reste net même entre personnes comparables ({pt(f['eff_bank_femme'])} de moins pour les femmes).</p>
 
 <h3>5.3 Qui n'a aucun compte</h3>
-{img("03_sans_compte_instruction.png", "Part des adultes sans aucun compte selon l'instruction, 2024.")}
+{img("03_sans_compte_instruction.png", "Part des adultes sans aucun compte selon les études, 2024.")}
+<p>Le tableau donne la part d'adultes sans aucun compte dans chaque groupe.</p>
 {group_table("aucun", ["sexe", "milieu", "age_groupe", "activite", "sexe_milieu"])}
 
 <h3>5.4 Par département</h3>
 {img("04_sans_compte_departements.png", "Part des adultes sans aucun compte par département, 2024.")}
-<p>Chaque département est comparé au reste du pays par un écart linéarisé. {liste(high_names)} comptent nettement plus d'adultes sans compte ({", ".join(f"{h} {signed_pt(dep.loc[h, 'diff'])}" for h in high_names)} par rapport au reste du pays){(" ; " + liste(low) + " nettement moins") if low else ""}.
+<p>Chaque département est comparé au reste du pays. {deps(high_names, True)} comptent plus d'adultes sans compte que le reste du pays ({", ".join(f"{h} : {signed_pt(dep.loc[h, 'diff'])}" for h in high_names)} par rapport au reste du pays){(". " + deps(low, True) + " en comptent moins que le reste du pays") if low else ""}.
 {unsure_txt()} Avec {reg_n}, seuls les grands écarts sont lisibles ; l'ordre exact des départements ne l'est pas.</p>
 
-<h2>6. Pourquoi : les écarts à profil égal</h2>
-{img("05_ecarts_profil_egal.png", "Écart brut et écart à profil égal, en points de pourcentage, 2024.")}
+<h2>6. Ce qui tient encore entre personnes comparables</h2>
+{img("05_ecarts_profil_egal.png", "Écart observé et écart entre personnes comparables, en points, 2024.")}
 {table(eff_t)}
-<p class="small">{STAR} Profil égal : {PROFIL}.</p>
+<p class="small">{LECTURE} {STAR}</p>
 <ul>
-<li><b>Instruction.</b> Le plus grand écart à profil égal oppose les adultes sans instruction à ceux du supérieur ({n_sup} adultes), pour la banque comme pour l'argent mobile. L'instruction résume sans doute aussi le revenu, le métier et l'aisance avec l'écrit : association, pas cause démontrée.</li>
-<li><b>Milieu.</b> L'écart entre ville et campagne ({signed_pt(f['eff_mm_rural_brut'])} brut sur l'argent mobile) se réduit à {signed_pt(f['eff_mm_rural'])} à profil égal (de {signed_pt(f['eff_mm_rural_bas'])} à {signed_pt(f['eff_mm_rural_haut'])}), écart {sig(f['eff_mm_rural_bas'], f['eff_mm_rural_haut'])}. Il se réduit quand on tient compte de l'instruction, de l'activité et du département ; aucune décomposition ne dit quelle part revient à chacun. Non significatif ne veut pas dire nul.</li>
-<li><b>Sexe.</b> Pour l'argent mobile, l'écart à profil égal ({signed_pt(f['eff_mm_femme'])}) tombe à {signed_pt(f['eff_mm_femme_tel'])}, {sig(f['eff_mm_femme_tel_bas'], f['eff_mm_femme_tel_haut'])}, quand on ajoute le téléphone au modèle. Prudence : le téléphone est une étape vers l'argent mobile (le compte est lié à une puce), pas un simple facteur de contexte. Le contrôler montre où se situe l'écart, pas sa cause ; il peut même fausser la comparaison, car avoir un téléphone dépend aussi du sexe et de facteurs non mesurés.</li>
-<li><b>Proximité.</b> Les adultes d'une zone sans banque ni microfinance ont moins souvent un compte bancaire, même à profil égal ({signed_pt(f['eff_bank_zd'])}). Le sens du lien n'est pas établi : les agences s'installent aussi là où sont les clients.</li>
-<li><b>Manque d'argent liquide.</b> Il ne va pas de pair avec moins d'argent mobile à profil égal ({signed_pt(f['eff_mm_pauvre'], 1)}, {sig(f['eff_mm_pauvre_bas'], f['eff_mm_pauvre_haut'])}).</li>
+<li><b>Les études.</b> C'est le plus grand écart. Entre personnes comparables, ceux qui ne sont pas allés à l'école ont {pt(f['eff_mm_instr'])} de moins de chances d'avoir mobile money, et {pt(f['eff_bank_instr'])} de moins pour la banque, que ceux qui ont fait des études supérieures ({n_sup} personnes interrogées). Les études vont souvent avec le revenu et l'aisance à lire, que l'enquête ne mesure pas : c'est un lien, pas forcément une cause.</li>
+<li><b>Ville et campagne.</b> À la campagne, {pt(f['eff_mm_rural_brut'])} de moins ont mobile money qu'en ville. Entre personnes comparables, il reste {pt(f['eff_mm_rural'])} (marge {marge(f['eff_mm_rural_bas'], f['eff_mm_rural_haut'])}) : {sure_txt(f['eff_mm_rural_bas'], f['eff_mm_rural_haut'])}, mais pas forcément zéro. L'écart se réduit quand on tient compte des études, du métier et du département ; on ne sait pas quelle part revient à chacun.</li>
+<li><b>Femmes et hommes.</b> Entre personnes comparables, les femmes ont {pt(e_mm_f)} de moins de chances d'avoir mobile money. Si l'on tient compte aussi du téléphone, il ne reste que {pt(e_mm_ft)}, {sure_txt(f['eff_mm_femme_tel_bas'], f['eff_mm_femme_tel_haut'])}. Prudence : le téléphone n'est pas un simple détail, c'est une étape pour avoir mobile money (le compte est lié à la puce). En tenir compte montre où se trouve l'écart, pas sa cause. Et cela peut fausser la comparaison, car avoir un téléphone dépend aussi du sexe et d'autres choses non mesurées.</li>
+<li><b>Une banque près de chez soi.</b> Là où il n'y a ni banque ni microfinance dans la zone, {pt(f['eff_bank_zd'])} de moins ont un compte bancaire, même entre personnes comparables. Mais on ne sait pas dans quel sens va le lien : les agences s'installent aussi là où sont déjà les clients.</li>
+<li><b>Le manque d'argent liquide.</b> Entre personnes comparables, on ne voit pas d'écart sûr lié au manque d'argent liquide ({signed_pt(f['eff_mm_pauvre'], 1)}, marge {marge(f['eff_mm_pauvre_bas'], f['eff_mm_pauvre_haut'])}).</li>
 </ul>
 
-<h2>7. Évolution de 2022 à 2024</h2>
+<h2>7. De 2022 à 2024</h2>
 {img("06_evolution_2022_2024.png", "Compte bancaire et téléphone, 2022 et 2024.")}
-{table(evo_t, ["Indicateur", "Groupe", "2022", "2024", "Écart", "Intervalle de l'écart", "Significatif"])}
-<p>{evo_txt} Les autres écarts restent dans la marge d'erreur de deux enquêtes de {num(f['n'])} adultes.</p>
+{table(evo_t, ["Indicateur", "Groupe", "2022", "2024", "Écart", "Marge d'erreur de l'écart", "Écart sûr ?"])}
+<p>{evo_txt} Les autres écarts restent dans la marge d'erreur de deux enquêtes de {n_tot} adultes. La question sur mobile money n'a pas été posée en 2022.</p>
 
 <h2>8. Revue critique du questionnaire</h2>
 <ol>{"".join(f"<li><b>{t}</b> {x}</li>" for t, x in critique_items)}</ol>
 
 <h2>9. Recommandations</h2>
 <ol>
-<li><b>S'appuyer sur l'argent mobile, le canal qui atteint déjà {pct(f['mm'])} des adultes.</b> Tester épargne et petit crédit auprès des {pct(f['mm_seul'])} d'adultes qui ont l'argent mobile sans banque. L'enquête ne mesure pas cette demande : le pilote doit la vérifier. Indicateur : part des titulaires qui épargnent par ce canal. Test : quelques communes pilotes comparées à des communes semblables.</li>
-<li><b>Pour les femmes, commencer par le téléphone.</b> Un téléphone et un compte à leur nom pour les {pct(1 - f['phone_f'])} de femmes qui n'en ont pas. Indicateur : part des femmes avec téléphone et compte à leur nom. Test : tirage au sort des villages servis en premier.</li>
-<li><b>Concentrer les agents de terrain</b> dans {liste(high_names)} et auprès des adultes sans instruction. Indicateur : part des adultes sans aucun compte, suivie à chaque vague.</li>
-<li><b>Mesurer l'usage.</b> Ajouter à la prochaine enquête les comptes de microfinance, l'usage sur 30 jours et les raisons de ne pas avoir de compte.</li>
+<li><b>Tester l'épargne et le petit crédit par mobile money, le canal qui touche déjà {pct(f['mm'])} des adultes.</b> Viser d'abord les {pct(f['mm_seul'])} d'adultes qui ont mobile money mais pas de banque. L'enquête ne dit pas si les gens en veulent : l'essai doit le vérifier. À suivre : la part des titulaires qui épargnent par ce canal. Pour savoir si ça marche : quelques communes test, comparées à des communes semblables.</li>
+<li><b>Pour les femmes, commencer par le téléphone.</b> Aider les {pct(1 - f['phone_f'])} de femmes qui n'en ont pas à avoir un téléphone et un compte à leur nom. À suivre : la part des femmes avec un téléphone et un compte. Pour savoir si ça marche : tirer au sort les villages servis en premier, puis comparer.</li>
+<li><b>Envoyer plus d'agents de terrain</b> dans {deps(high_names)} et vers les adultes qui ne sont pas allés à l'école. À suivre : les ouvertures de comptes dans les données du programme, en tirant au sort les communes servies en premier.</li>
+<li><b>Mesurer l'usage.</b> Ajouter à la prochaine enquête les comptes de microfinance, l'utilisation sur 30 jours et les raisons de ne pas avoir de compte.</li>
 </ol>
 
 <h2>10. Limites</h2>
 <ul>
-<li>Possession déclarée, pas usage ; les comptes de microfinance ne sont pas clairement comptés.</li>
-<li>Associations, pas causes : « à profil égal » ne tient compte que des variables mesurées.</li>
-<li>Départements : {reg_n}, intervalles larges.</li>
-<li>Grappes reconstituées, pas fournies : la reconstitution est cohérente avec le plan publié ({int(f['n_grappes'])} grappes de 8), mais reste une reconstitution.</li>
-<li>Afrobaromètre est une enquête d'opinion et de conditions de vie, pas une enquête financière spécialisée.</li>
+<li>L'enquête dit qui a un compte, pas qui s'en sert ; les comptes de microfinance ne sont pas clairement comptés.</li>
+<li>Un lien n'est pas une cause : comparer des personnes semblables ne met de côté que ce qui est mesuré.</li>
+<li>Départements : {reg_n}, marges d'erreur larges.</li>
+<li>Le regroupement par village est reconstitué, pas fourni : il est cohérent avec le plan publié ({int(f['n_grappes'])} groupes de 8), mais reste une reconstitution.</li>
+<li>Afrobaromètre est une enquête sur l'opinion et les conditions de vie, pas une enquête spécialisée sur la finance.</li>
 </ul>
 
 <h2 class="pb">Annexe A. Dictionnaire des variables (2024)</h2>
-{table(cb, ["Question", "Variable d'analyse", "Libellé"])}
+<p class="small">Les libellés sont ceux du fichier source, en français. Le questionnaire officiel écrit « compte d'argent mobile » ; ce rapport dit « mobile money », le mot employé au Bénin.</p>
+{table(cb, ["Question", "Variable d'analyse", "Libellé du fichier source"])}
 <h3>Règles de recodage</h3>
 {table(rc, ["Variable", "Règle"])}
-<h2>Annexe B. Relancer l'analyse</h2>
-<p>Depuis un clone du dépôt : <code>pip install -r requirements.txt</code>, puis <code>python scripts/run_all.py</code>.
-Le script télécharge les fichiers publics, vérifie leurs empreintes, prépare les données, contrôle la qualité, estime, dessine les graphiques et construit ces livrables.</p>
+<h2>Annexe B. Refaire l'analyse</h2>
+<p>Depuis une copie du dépôt : <code>pip install -r requirements.txt</code>, puis <code>python scripts/run_all.py</code>.
+Le script télécharge les fichiers publics, vérifie leurs empreintes, prépare les données, fait les vérifications, calcule, dessine les graphiques et construit ces livrables.</p>
 </body></html>"""
 
 
@@ -595,17 +654,18 @@ else:
 
 # ------------------------------------------------------------------ 4. documents lisibles sur GitHub
 DOCS.mkdir(exist_ok=True)
-lines = ["# Journal des contrôles", "",
-         f"Produit par `scripts/build_deliverables.py` à partir de `tables/00_controles.csv`. {n_ok} contrôles sur {n_all} réussis.", "",
-         "| Année | Contrôle | Attendu | Obtenu | Résultat |", "|---|---|---|---|---|"]
+lines = ["# Journal des vérifications", "",
+         f"Produit par `scripts/build_deliverables.py` à partir de `tables/00_controles.csv`. {n_ok} vérifications sur {n_all} réussies.", "",
+         "| Année | Vérification | Attendu | Obtenu | Résultat |", "|---|---|---|---|---|"]
 lines += [f"| {int(r.annee)} | {r.controle} | {r.attendu} | {r.obtenu} | {r.resultat} |" for r in ctl.itertuples()]
 if var_chk is not None:
-    lines += ["", "## Second avis sur les erreurs types", "",
-              f"Les {len(var_chk)} estimations de contrôle sont identiques à celles de la bibliothèque samplics "
-              f"(écart maximal {var_chk.ecart_max.max():.0e}). Détail : `tables/00b_verification_variance.csv`."]
-lines += ["", "## Sensibilité", "", "| Indicateur | Variante | Estimation |", "|---|---|---|"]
-lines += [f"| {r.Indicateur} | {r.Variante} | {r.Estimation} |" for r in sens_t.itertuples()]
-(DOCS / "journal_des_controles.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", "## Deuxième vérification des marges d'erreur", "",
+              f"Sur {len(var_chk)} chiffres, les marges d'erreur sont identiques à celles de la bibliothèque samplics "
+              f"(écart maximal {var_chk.ecart_max.max():.0e}). Cela vérifie le calcul, pas le regroupement par village, vérifié à part. "
+              f"Détail : `tables/00b_verification_variance.csv`."]
+lines += ["", "## Les chiffres changent-ils avec d'autres choix ?", "", "| Indicateur | Choix | Chiffre obtenu |", "|---|---|---|"]
+lines += [f"| {r.Indicateur} | {r.Choix} | {r._5} |" for r in sens_t[["indicateur", "p", "Indicateur", "Choix", "Chiffre obtenu"]].itertuples()]
+(DOCS / "journal_des_controles.md").write_text("\n".join(lines).replace(" ", " ") + "\n", encoding="utf-8")
 
 crit = ["# Revue critique du questionnaire", "",
         "Questionnaire Afrobaromètre Bénin 2024, question 90 (biens possédés). Produit par `scripts/build_deliverables.py`.", ""]

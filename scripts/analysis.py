@@ -1,4 +1,4 @@
-"""Analyse : qui a un compte (banque, argent mobile) au Bénin en 2024, qui n'en a pas, et pourquoi.
+"""Analyse : qui a un compte (banque, mobile money) au Bénin en 2024, qui n'en a pas, et pourquoi.
 
 Entrée : data/clean/ben_2024.csv et ben_2022.csv (prepare.py).
 Sorties : tables/*.csv (lues par le rapport, le support et la note) et figures/*.png.
@@ -16,14 +16,14 @@ TABLES = ROOT / "tables"
 
 INDICATEURS = {
     "phone": "Téléphone portable personnel",
-    "mm": "Compte d'argent mobile personnel",
+    "mm": "Compte mobile money personnel",
     "bank": "Compte bancaire personnel",
     "au_moins_un": "Au moins un des deux comptes",
     "les_deux": "Les deux comptes",
-    "mm_seul": "Argent mobile sans compte bancaire",
+    "mm_seul": "Mobile money sans compte bancaire",
     "aucun": "Aucun compte à son nom",
     "internet_tel": "Internet sur son propre téléphone",
-    "mm_menage": "Argent mobile à soi ou dans le ménage",
+    "mm_menage": "Mobile money à soi ou dans le ménage",
     "bank_menage": "Compte bancaire à soi ou dans le ménage",
 }
 GROUPES = ["sexe", "milieu", "age_groupe", "instruction", "activite", "region", "banque_dans_zd", "manque_argent"]
@@ -84,20 +84,20 @@ def main():
             ec.append({"indicateur": k, "groupe": g, "a": a, "b": b, **r})
     pd.DataFrame(ec).to_csv(TABLES / "03_ecarts_2024.csv", index=False, encoding="utf-8")
 
-    # 4. Pourquoi les femmes ont moins souvent l'argent mobile : le téléphone d'abord ?
+    # 4. Pourquoi les femmes ont moins souvent mobile money : le téléphone d'abord ?
     dec = []
     owners = d.phone == 1
     for s in ["Homme", "Femme"]:
         sx = d.sexe == s
         dec.append({"sexe": s, "mesure": "Téléphone personnel", **proportion(d, "phone", sx)})
-        dec.append({"sexe": s, "mesure": "Argent mobile, parmi celles et ceux qui ont un téléphone", **proportion(d, "mm", sx & owners)})
-        dec.append({"sexe": s, "mesure": "Argent mobile, parmi celles et ceux sans téléphone", **proportion(d, "mm", sx & ~owners)})
-        dec.append({"sexe": s, "mesure": "Argent mobile d'un autre membre du ménage seulement",
+        dec.append({"sexe": s, "mesure": "Mobile money, parmi celles et ceux qui ont un téléphone", **proportion(d, "mm", sx & owners)})
+        dec.append({"sexe": s, "mesure": "Mobile money, parmi celles et ceux sans téléphone", **proportion(d, "mm", sx & ~owners)})
+        dec.append({"sexe": s, "mesure": "Mobile money d'un autre membre du ménage seulement",
                     **proportion(d.assign(autre=(d.mm_menage == 1) & (d.mm == 0)).assign(autre=lambda x: x.autre.astype(float)), "autre", sx)})
     dec = pd.DataFrame(dec)
     gap_owners = difference(d, "mm", (d.sexe == "Femme") & owners, (d.sexe == "Homme") & owners)
     gap_all = difference(d, "mm", d.sexe == "Femme", d.sexe == "Homme")
-    dec.to_csv(TABLES / "04_genre_telephone_argent_mobile.csv", index=False, encoding="utf-8")
+    dec.to_csv(TABLES / "04_genre_telephone_mobile_money.csv", index=False, encoding="utf-8")
     pd.DataFrame([{"mesure": "Écart femmes - hommes, tous les adultes", **gap_all},
                   {"mesure": "Écart femmes - hommes, parmi les détenteurs de téléphone", **gap_owners}]).to_csv(
         TABLES / "04b_ecart_genre_avec_sans_telephone.csv", index=False, encoding="utf-8")
@@ -131,7 +131,7 @@ def main():
         print("effet", y, target, alt, round(brut["diff"], 3), "->", round(r["effet"], 3), "±", round(1.96 * r["se"], 3))
     pd.DataFrame(eff).to_csv(TABLES / "05_effets_profil_egal.csv", index=False, encoding="utf-8")
 
-    # 6. Évolution 2022 -> 2024 (compte bancaire et téléphone ; l'argent mobile n'était pas demandé en 2022)
+    # 6. Évolution 2022 -> 2024 (compte bancaire et téléphone ; mobile money n'était pas demandé en 2022)
     evo = []
     for k in ["bank", "phone"]:
         for g, m in [("Ensemble", None), ("sexe", "Homme"), ("sexe", "Femme"), ("milieu", "Urbain"), ("milieu", "Rural")]:
@@ -184,15 +184,15 @@ def main():
         "bank_superieur": g.loc[("bank", "instruction", "Supérieur"), "p"],
         "mm_sans_instruction": g.loc[("mm", "instruction", "Aucune"), "p"],
         "mm_superieur": g.loc[("mm", "instruction", "Supérieur"), "p"],
-        "mm_tel_h": dec_i.loc[("Homme", "Argent mobile, parmi celles et ceux qui ont un téléphone"), "p"],
-        "mm_tel_f": dec_i.loc[("Femme", "Argent mobile, parmi celles et ceux qui ont un téléphone"), "p"],
-        "mm_sanstel_f": dec_i.loc[("Femme", "Argent mobile, parmi celles et ceux sans téléphone"), "p"],
-        "mm_autre_menage_f": dec_i.loc[("Femme", "Argent mobile d'un autre membre du ménage seulement"), "p"],
-        "mm_autre_menage_h": dec_i.loc[("Homme", "Argent mobile d'un autre membre du ménage seulement"), "p"],
+        "mm_tel_h": dec_i.loc[("Homme", "Mobile money, parmi celles et ceux qui ont un téléphone"), "p"],
+        "mm_tel_f": dec_i.loc[("Femme", "Mobile money, parmi celles et ceux qui ont un téléphone"), "p"],
+        "mm_sanstel_f": dec_i.loc[("Femme", "Mobile money, parmi celles et ceux sans téléphone"), "p"],
+        "mm_autre_menage_f": dec_i.loc[("Femme", "Mobile money d'un autre membre du ménage seulement"), "p"],
+        "mm_autre_menage_h": dec_i.loc[("Homme", "Mobile money d'un autre membre du ménage seulement"), "p"],
         "gap_mm": gap_all["diff"], "gap_mm_tel": gap_owners["diff"],
-        # Décomposition comptable : argent mobile des femmes si elles avaient le taux de téléphone des hommes
-        "mm_f_si_tel_h": (g.loc[("phone", "sexe", "Homme"), "p"] * dec_i.loc[("Femme", "Argent mobile, parmi celles et ceux qui ont un téléphone"), "p"]
-                          + (1 - g.loc[("phone", "sexe", "Homme"), "p"]) * dec_i.loc[("Femme", "Argent mobile, parmi celles et ceux sans téléphone"), "p"]),
+        # Décomposition comptable : mobile money des femmes si elles avaient le taux de téléphone des hommes
+        "mm_f_si_tel_h": (g.loc[("phone", "sexe", "Homme"), "p"] * dec_i.loc[("Femme", "Mobile money, parmi celles et ceux qui ont un téléphone"), "p"]
+                          + (1 - g.loc[("phone", "sexe", "Homme"), "p"]) * dec_i.loc[("Femme", "Mobile money, parmi celles et ceux sans téléphone"), "p"]),
         "gap_mm_tel_bas": gap_owners["ic_bas"], "gap_mm_tel_haut": gap_owners["ic_haut"],
         "bank_2022": ev.loc[("bank", "Ensemble"), "p_2022"], "bank_2024": ev.loc[("bank", "Ensemble"), "p_2024"],
         "bank_evo_bas": ev.loc[("bank", "Ensemble"), "ic_bas"], "bank_evo_haut": ev.loc[("bank", "Ensemble"), "ic_haut"],
