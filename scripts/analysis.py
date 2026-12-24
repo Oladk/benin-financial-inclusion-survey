@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
+from statsmodels.stats.multitest import multipletests
 
 from survey import average_effect, difference, difference_two_surveys, proportion
 
@@ -21,7 +23,7 @@ INDICATEURS = {
     "au_moins_un": "Au moins un des deux comptes",
     "les_deux": "Les deux comptes",
     "mm_seul": "Mobile money sans compte bancaire",
-    "aucun": "Aucun compte à son nom",
+    "aucun": "Ni banque ni mobile money à son nom",
     "internet_tel": "Internet sur son propre téléphone",
     "mm_menage": "Mobile money à soi ou dans le ménage",
     "bank_menage": "Compte bancaire à soi ou dans le ménage",
@@ -34,6 +36,7 @@ ORDRE = {
     "activite": ["Agriculture, pêche", "Commerce", "Ouvrier, artisan", "Salarié qualifié ou cadre", "Sans emploi, élève ou au foyer"],
     "banque_dans_zd": ["Oui", "Non"], "manque_argent": [0.0, 1.0],
 }
+NORD = ["Alibori", "Atacora", "Borgou", "Donga"]
 COVARIABLES = ["sexe", "milieu", "age_groupe", "instruction", "activite", "manque_argent", "region"]
 
 
@@ -66,12 +69,34 @@ def main():
     grp = pd.DataFrame(rows)
     grp.to_csv(TABLES / "02_groupes_2024.csv", index=False, encoding="utf-8")
 
-    # 2b. Chaque département comparé au reste du pays (aucun compte), écart linéarisé
+    # 2b. Chaque département comparé au reste du pays (ni banque ni mobile money), écart linéarisé
     dep = []
     for r in sorted(d.region.dropna().unique()):
         x = difference(d, "aucun", d.region == r, d.region != r)
-        dep.append({"departement": r, "p": proportion(d, "aucun", d.region == r)["p"], **x})
-    pd.DataFrame(dep).to_csv(TABLES / "02b_departements_contre_reste.csv", index=False, encoding="utf-8")
+        # Peu de villages par département : loi de Student, avec (villages - strates) degrés de liberté
+        ici = d[d.region == r]
+        ddl = ici.psu.nunique() - ici.stratum.nunique()
+        dep.append({"departement": r, "p": proportion(d, "aucun", d.region == r)["p"], **x, "villages": ici.psu.nunique(),
+                    "p_valeur": 2 * stats.t.sf(abs(x["diff"]) / x["se"], ddl)})
+    # Douze comparaisons : la correction de Holm évite de prendre un hasard pour un écart sûr
+    dep = pd.DataFrame(dep)
+    dep["p_holm"] = multipletests(dep.p_valeur, method="holm")[1]
+    dep["significatif"] = dep.p_holm < 0.05
+    dep.to_csv(TABLES / "02b_departements_contre_reste.csv", index=False, encoding="utf-8")
+
+    # 2c. Les quatre départements du nord réunis (groupe formé après lecture des résultats, à dire partout)
+    nord = d.region.isin(NORD)
+    ens = [{"groupe": "Nord", **proportion(d, "aucun", nord)}, {"groupe": "Reste du pays", **proportion(d, "aucun", ~nord)}]
+    pd.DataFrame(ens).to_csv(TABLES / "02c_nord_contre_reste.csv", index=False, encoding="utf-8")
+
+    # 2d. Qui sont les adultes qui n'ont ni banque ni mobile money (répartition, en % de ce groupe)
+    sans = d.aucun == 1
+    profil = {"Femmes": d.sexe == "Femme", "Sans téléphone à leur nom": d.phone == 0,
+              "Jamais allés à l'école": d.instruction == "Aucune", "Dans le nord": nord}
+    qui = pd.DataFrame([{"profil": k, "part_des_sans_compte": d.w[v & sans].sum() / d.w[sans].sum(),
+                         "part_des_adultes": d.w[v].sum() / d.w.sum()} for k, v in profil.items()])
+    qui.to_csv(TABLES / "02d_profil_sans_compte.csv", index=False, encoding="utf-8")
+    qui = qui.set_index("profil")
 
     # 3. Écarts entre groupes (linéarisés), 2024
     pairs = [("sexe", "Femme", "Homme"), ("milieu", "Rural", "Urbain"), ("instruction", "Aucune", "Supérieur"),
@@ -199,6 +224,9 @@ def main():
         "bank_evo_signif": bool(ev.loc[("bank", "Ensemble"), "significatif"]),
         "phone_2022": ev.loc[("phone", "Ensemble"), "p_2022"], "phone_2024": ev.loc[("phone", "Ensemble"), "p_2024"],
         "phone_evo_signif": bool(ev.loc[("phone", "Ensemble"), "significatif"]),
+        "aucun_nord": ens[0]["p"], "aucun_nord_bas": ens[0]["ic_bas"], "aucun_nord_haut": ens[0]["ic_haut"], "aucun_reste": ens[1]["p"],
+        "sans_femmes": qui.loc["Femmes", "part_des_sans_compte"], "sans_sans_tel": qui.loc["Sans téléphone à leur nom", "part_des_sans_compte"],
+        "sans_nord": qui.loc["Dans le nord", "part_des_sans_compte"], "adultes_nord": qui.loc["Dans le nord", "part_des_adultes"],
         "n_evo_tests": len(ev), "n_evo_signif": int(ev.significatif.sum()),
     }
     def ef(y, var, tel=False):

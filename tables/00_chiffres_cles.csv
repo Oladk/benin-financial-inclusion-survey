@@ -58,6 +58,14 @@ bank_evo_signif,False
 phone_2022,0.8074243936747594
 phone_2024,0.8381945727531637
 phone_evo_signif,False
+aucun_nord,0.4190343006366986
+aucun_nord_bas,0.3404095274826043
+aucun_nord_haut,0.49765907379079294
+aucun_reste,0.16934212829475861
+sans_femmes,0.67181959862103
+sans_sans_tel,0.5966463317001198
+sans_nord,0.5326709984430091
+adultes_nord,0.315363689023788
 n_evo_tests,10
 n_evo_signif,1
 eff_mm_femme,-0.13974871604490083

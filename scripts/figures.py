@@ -109,10 +109,10 @@ def main():
     labels = ["Aucune école", "École primaire", "Collège ou lycée", "Études supérieures"]
     fig, ax = plt.subplots(figsize=(8.2, 3.4))
     hbars(ax, labels, t.p, t.ic_bas, t.ic_haut, [RED, NAVY, NAVY, NAVY])
-    finish(fig, ax, "Près d'un adulte sur deux qui n'est pas allé à l'école n'a aucun compte",
+    finish(fig, ax, "Près d'un adulte sur deux qui n'est pas allé à l'école n'a ni banque ni mobile money",
            "03_sans_compte_instruction.png")
 
-    # 4. Départements : en rouge ceux nettement au-dessus du reste du pays (écart significatif)
+    # 4. Départements : en rouge ceux au-dessus du reste du pays, même après correction pour douze comparaisons
     nat = lv.loc["aucun", "p"]
     t = g[(g.indicateur == "aucun") & (g.groupe == "region")].sort_values("p", ascending=False)
     dep = pd.read_csv(TABLES / "02b_departements_contre_reste.csv").set_index("departement")
@@ -122,9 +122,9 @@ def main():
     hbars(ax, [f"{r} ({n})" for r, n in zip(t.modalite, t.n)], t.p, t.ic_bas, t.ic_haut, cols)
     ax.axvline(nat, color=GREY, lw=1, ls="--")
     ax.text(nat + 0.005, -0.9, f"Bénin : {fr(nat)}", fontsize=9.5, color=GREY)
-    finish(fig, ax, f"{deps(high)} comptent plus d'adultes sans aucun compte que le reste du pays",
+    finish(fig, ax, f"Seul {deps(high)[0].lower() + deps(high)[1:]} est nettement au-dessus du reste du pays",
            "04_sans_compte_departements.png",
-           "Source : Afrobaromètre, Bénin 2024. Entre parenthèses : personnes interrogées. Rouge : au-dessus du reste du pays,\navec un écart plus grand que la marge d'erreur. Mono : peut-être aussi, mais trop peu de personnes interrogées pour en être sûr.")
+           "Source : Afrobaromètre, Bénin 2024. Entre parenthèses : personnes interrogées. Rouge : au-dessus du reste\ndu pays, écart sûr. Alibori, Borgou et Mono : peut-être aussi, mais trop peu de villages visités pour l'affirmer.")
 
     # 5. Écart brut et écart à profil égal
     e = pd.read_csv(TABLES / "05_effets_profil_egal.csv")

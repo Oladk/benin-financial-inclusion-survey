@@ -49,9 +49,6 @@ Sur 20 chiffres, les marges d'erreur sont identiques à celles de la bibliothèq
 
 | Indicateur | Choix | Chiffre obtenu |
 |---|---|---|
-| Aucun compte | Avec un autre poids (poids de zone) | 23,9 % |
-| Aucun compte | Choix retenu (poids officiel, « je ne sais pas » compté comme non) | 24,8 % |
-| Aucun compte | Sans aucun poids | 24,3 % |
 | Compte bancaire | Avec un autre poids (poids de zone) | 19,2 % |
 | Compte bancaire | Choix retenu (poids officiel, « je ne sais pas » compté comme non) | 20,9 % |
 | Compte bancaire | En retirant les « je ne sais pas » et les refus | 21,4 % |
@@ -59,3 +56,6 @@ Sur 20 chiffres, les marges d'erreur sont identiques à celles de la bibliothèq
 | Compte mobile money | Avec un autre poids (poids de zone) | 74,4 % |
 | Compte mobile money | Choix retenu (poids officiel, « je ne sais pas » compté comme non) | 73,4 % |
 | Compte mobile money | Sans aucun poids | 73,9 % |
+| Ni banque ni mobile money | Avec un autre poids (poids de zone) | 23,9 % |
+| Ni banque ni mobile money | Choix retenu (poids officiel, « je ne sais pas » compté comme non) | 24,8 % |
+| Ni banque ni mobile money | Sans aucun poids | 24,3 % |

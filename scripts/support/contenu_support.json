@@ -1,6 +1,6 @@
 {
  "meta": {
-  "title": "Inclusion financière au Bénin en 2024 : qui n'a toujours aucun compte",
+  "title": "Inclusion financière au Bénin en 2024 : qui n'a toujours ni banque ni mobile money",
   "author": "Ronald Oladé Dossou-Kohi",
   "footer": "Inclusion financière au Bénin, 2024 | Données réelles et publiques (Afrobaromètre) | Mission fictive"
  },
@@ -8,8 +8,8 @@
   {
    "type": "title",
    "title": "Au Bénin, mobile money touche bien plus d'adultes que la banque",
-   "subtitle": "Qui n'a toujours aucun compte en 2024 ? Analyse de l'enquête Afrobaromètre auprès de 1 200 adultes",
-   "note": "Pour : Responsable d'un programme d'inclusion financière au Bénin (mission fictive). Données réelles et publiques. 14 décembre 2026."
+   "subtitle": "Qui n'a toujours ni banque ni mobile money en 2024 ? Analyse de l'enquête Afrobaromètre auprès de 1 200 adultes",
+   "note": "Pour : Responsable d'un programme d'inclusion financière au Bénin (mission fictive). Données réelles et publiques. 24 décembre 2026."
   },
   {
    "type": "stats",
@@ -32,7 +32,7 @@
     },
     {
      "value": "42 %",
-     "label": "des femmes qui vivent à la campagne n'ont aucun compte",
+     "label": "des femmes qui vivent à la campagne n'ont ni banque ni mobile money",
      "tone": "mauvais"
     }
    ],
@@ -55,7 +55,7 @@
     },
     {
      "h": "La vérification",
-     "t": "J'ai retrouvé exactement les 10 pourcentages publiés par Afrobaromètre : les calculs sont justes.",
+     "t": "J'ai retrouvé exactement les 10 pourcentages publiés par Afrobaromètre : le fichier est bien lu.",
      "focus": true
     },
     {
@@ -123,6 +123,61 @@
   },
   {
    "type": "chart",
+   "title": "Une autre enquête donne un chiffre plus bas pour mobile money",
+   "chart": {
+    "kind": "bar",
+    "pct": true,
+    "labels": [
+     "Ont mobile money",
+     "Ont un compte en banque",
+     "N'ont aucun de ces comptes"
+    ],
+    "series": [
+     {
+      "name": "Afrobaromètre, début 2024",
+      "tone": "bleu",
+      "values": [
+       0.734,
+       0.2093,
+       0.2481
+      ]
+     },
+     {
+      "name": "Findex (Banque mondiale), septembre 2024",
+      "tone": "neutre",
+      "values": [
+       0.449,
+       0.199,
+       0.482
+      ]
+     }
+    ],
+    "valMax": 1
+   },
+   "heading": "Comment le lire",
+   "boxSize": 10.5,
+   "bullets": [
+    {
+     "text": "Les deux enquêtes sont proches pour la banque. L'écart vient surtout de mobile money.",
+     "p": true
+    },
+    {
+     "text": "Raisons possibles : Afrobaromètre demande si on possède un compte, Findex si on s'en est servi dans l'année. Les personnes interrogées par Afrobaromètre sont aussi plus instruites.",
+     "p": true
+    },
+    {
+     "text": "Nous ne savons pas quel chiffre est le plus juste.",
+     "p": true
+    },
+    {
+     "text": "Vrai dans les deux : mobile money dépasse la banque, et les femmes en ont moins que les hommes.",
+     "p": true
+    }
+   ],
+   "source": "Sources : Afrobaromètre, Bénin 2024 (18 ans et plus) ; Banque mondiale, Global Findex 2024 (15 ans et plus). Chez Findex, le compte en banque inclut la microfinance."
+  },
+  {
+   "type": "chart",
    "title": "Moins de femmes ont mobile money ; parmi celles qui ont un téléphone, l'écart avec les hommes tombe à 4 points",
    "chart": {
     "kind": "bar",
@@ -178,7 +233,7 @@
   },
   {
    "type": "chart",
-   "title": "Près d'un adulte sur deux qui n'est pas allé à l'école n'a aucun compte",
+   "title": "Près d'un adulte sur deux qui n'est pas allé à l'école n'a ni banque ni mobile money",
    "chart": {
     "kind": "barH",
     "pct": true,
@@ -190,7 +245,7 @@
     ],
     "series": [
      {
-      "name": "Sans aucun compte",
+      "name": "Ni banque ni mobile money",
       "values": [
        0.0108,
        0.142,
@@ -210,7 +265,7 @@
    "boxSize": 11,
    "bullets": [
     {
-     "text": "Sans aucune école, 45 % n'ont aucun compte. Avec des études supérieures, 1 %.",
+     "text": "Sans école, 45 % n'ont ni banque ni mobile money. Avec des études supérieures, 1 %.",
      "p": true
     },
     {
@@ -226,7 +281,7 @@
   },
   {
    "type": "chart",
-   "title": "L'Atacora, le Borgou et l'Alibori comptent plus d'adultes sans aucun compte que le reste du pays",
+   "title": "Le nord est le plus en retard : 42 % des adultes sans banque ni mobile money, contre 17 % ailleurs",
    "chart": {
     "kind": "barH",
     "pct": true,
@@ -246,7 +301,7 @@
     ],
     "series": [
      {
-      "name": "Sans aucun compte",
+      "name": "Ni banque ni mobile money",
       "values": [
        0.0595,
        0.0728,
@@ -264,9 +319,7 @@
      }
     ],
     "highlight": [
-     "Atacora",
-     "Borgou",
-     "Alibori"
+     "Atacora"
     ],
     "highlightTone": "mauvais",
     "baseTone": "bleu",
@@ -276,19 +329,19 @@
    "boxSize": 11,
    "bullets": [
     {
-     "text": "Dans tout le pays, 25 % des adultes n'ont aucun compte. Atacora 54 %, Borgou 44 %, Alibori 37 %.",
+     "text": "Dans l'Alibori, l'Atacora, le Borgou et la Donga réunis, 42 % des adultes n'ont ni banque ni mobile money (entre 34 % et 50 %), contre 17 % ailleurs. Ce groupe a été formé après avoir vu les résultats.",
      "p": true
     },
     {
-     "text": "Le Zou, le Littoral, l'Ouémé et les Collines en comptent moins que le reste du pays.",
+     "text": "Pris seul, seul l'Atacora (54 %) est nettement au-dessus du reste du pays.",
      "p": true
     },
     {
-     "text": "Chaque département n'a que 64 à 176 personnes interrogées : les chiffres sont approximatifs. Le Mono (38 %) est peut-être aussi concerné, mais trop peu de personnes y ont été interrogées pour l'affirmer (marge de 22 % à 53 %).",
+     "text": "Le Borgou (44 %), le Mono (38 %) et l'Alibori (37 %) le sont peut-être aussi, mais trop peu de villages y ont été visités pour l'affirmer.",
      "p": true
     }
    ],
-   "source": "En rouge : département au-dessus du reste du pays, avec un écart plus grand que la marge d'erreur. Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
+   "source": "En rouge : écart sûr avec le reste du pays, en tenant compte des douze comparaisons. Source : Afrobaromètre, Bénin 2024 (1 200 adultes interrogés du 29 janvier 2024 au 10 février 2024). Chiffres corrigés pour représenter tout le pays ; fourchettes justes 95 fois sur 100."
   },
   {
    "type": "table",
@@ -453,28 +506,28 @@
    ],
    "rows": [
     [
-     "Tester l'épargne et le petit crédit par mobile money",
-     "Les 54 % qui ont mobile money mais pas de banque",
-     "Part des personnes qui épargnent par mobile money",
-     "Essai dans quelques communes, comparées à des communes semblables sans l'offre"
+     "Ouvrir un premier compte",
+     "Ceux qui n'ont ni banque ni mobile money. 60 % n'ont pas de téléphone à eux : pour eux, commencer par le téléphone",
+     "Part des adultes avec un téléphone et un compte à leur nom",
+     "Comparer avec des villages pas encore servis"
     ],
     [
-     "Aider les femmes à avoir un téléphone et un compte à leur nom",
-     "Les 25 % de femmes sans téléphone",
-     "Part des femmes avec un téléphone et un compte à leur nom",
-     "Tirer au sort les villages servis en premier, puis comparer"
+     "Viser d'abord les femmes",
+     "67 % des adultes sans compte sont des femmes",
+     "Part des femmes avec un compte à leur nom",
+     "Tirer au sort les villages servis en premier"
     ],
     [
-     "Envoyer plus d'agents de terrain",
-     "L'Atacora, le Borgou et l'Alibori ; les adultes sans école",
-     "Ouvertures de comptes",
-     "Tirer au sort les communes servies en premier et suivre les ouvertures de comptes dans les données du programme"
+     "Commencer par le nord",
+     "32 % des adultes du pays, mais 53 % de ceux qui n'ont pas de compte",
+     "Ouvertures de comptes dans les quatre départements",
+     "Suivre les ouvertures dans les données du programme"
     ],
     [
-     "Mesurer l'usage à la prochaine enquête",
+     "Mesurer la possession et l'usage avant de fixer un objectif",
      "L'équipe de suivi et évaluation",
-     "Comptes utilisés, épargne, raisons de ne pas avoir de compte",
-     "Ajouter ces questions à chaque enquête"
+     "Comptes possédés, comptes utilisés cette année, microfinance comprise",
+     "Poser les deux questions aux mêmes personnes"
     ]
    ],
    "colW": [
