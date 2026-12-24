@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEPS = ["get_data.py", "prepare.py", "analysis.py", "check_variance.py", "build_deliverables.py"]
+STEPS = ["get_data.py", "prepare.py", "analysis.py", "check_variance.py", "findex.py", "build_deliverables.py"]
 
 for step in STEPS:
     print(f"\n=== {step} ===", flush=True)

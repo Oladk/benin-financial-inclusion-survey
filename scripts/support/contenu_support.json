@@ -147,7 +147,7 @@
       "tone": "neutre",
       "values": [
        0.449,
-       0.199,
+       0.19899999999999998,
        0.482
       ]
      }
@@ -225,7 +225,7 @@
      "p": true
     },
     {
-     "text": "Pour mobile money, l'écart entre femmes et hommes va surtout avec l'écart de téléphone. Pour la banque, un écart sûr demeure entre personnes comparables (8 points de moins pour les femmes).",
+     "text": "L'écart va donc surtout avec le téléphone. Pour la banque : 8 points d'écart ici, aucun dans Findex 2024. À confirmer.",
      "p": true
     }
    ],
@@ -337,7 +337,7 @@
      "p": true
     },
     {
-     "text": "Le Borgou (44 %), le Mono (38 %) et l'Alibori (37 %) le sont peut-être aussi, mais trop peu de villages y ont été visités pour l'affirmer.",
+     "text": "Le Borgou (44 %), le Mono (38 %) et l'Alibori (37 %) le sont peut-être aussi, mais les résultats varient trop d'un village à l'autre pour l'affirmer.",
      "p": true
     }
    ],
@@ -513,13 +513,13 @@
     ],
     [
      "Viser d'abord les femmes",
-     "67 % des adultes sans compte sont des femmes",
+     "67 % des adultes sans banque ni mobile money sont des femmes",
      "Part des femmes avec un compte à leur nom",
      "Tirer au sort les villages servis en premier"
     ],
     [
      "Commencer par le nord",
-     "32 % des adultes du pays, mais 53 % de ceux qui n'ont pas de compte",
+     "32 % des adultes du pays, mais 53 % de ceux qui n'ont ni banque ni mobile money",
      "Ouvertures de comptes dans les quatre départements",
      "Suivre les ouvertures dans les données du programme"
     ],

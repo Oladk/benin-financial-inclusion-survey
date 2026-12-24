@@ -124,7 +124,7 @@ def main():
     ax.text(nat + 0.005, -0.9, f"Bénin : {fr(nat)}", fontsize=9.5, color=GREY)
     finish(fig, ax, f"Seul {deps(high)[0].lower() + deps(high)[1:]} est nettement au-dessus du reste du pays",
            "04_sans_compte_departements.png",
-           "Source : Afrobaromètre, Bénin 2024. Entre parenthèses : personnes interrogées. Rouge : au-dessus du reste\ndu pays, écart sûr. Alibori, Borgou et Mono : peut-être aussi, mais trop peu de villages visités pour l'affirmer.")
+           "Source : Afrobaromètre, Bénin 2024. Entre parenthèses : personnes interrogées. Rouge : au-dessus du reste\ndu pays, écart sûr. Alibori, Borgou et Mono : peut-être aussi,\nmais les résultats varient trop d'un village à l'autre pour l'affirmer.")
 
     # 5. Écart brut et écart à profil égal
     e = pd.read_csv(TABLES / "05_effets_profil_egal.csv")

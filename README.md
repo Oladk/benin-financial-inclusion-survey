@@ -6,7 +6,7 @@
 
 **Ce que montrent les chiffres.**
 - 73 % des adultes ont un compte mobile money à leur nom (avec la marge d'erreur, entre 70 % et 77 %). Seulement 21 % ont un compte bancaire. 25 % n'ont ni l'un ni l'autre, et c'est 42 % chez les femmes qui vivent à la campagne.
-- 81 % des hommes ont mobile money, contre 65 % des femmes. Mais les femmes ont aussi moins souvent un téléphone à leur nom (75 % contre 92 %). Parmi les personnes qui ont un téléphone, l'écart n'est plus que de 4 points (85 % contre 88 %), trop petit pour être sûr. Pour mobile money, l'écart entre femmes et hommes va donc surtout avec l'écart de téléphone. Pour la banque, un écart sûr demeure entre personnes comparables (8 points de moins pour les femmes).
+- 81 % des hommes ont mobile money, contre 65 % des femmes. Mais les femmes ont aussi moins souvent un téléphone à leur nom (75 % contre 92 %). Parmi les personnes qui ont un téléphone, l'écart n'est plus que de 4 points (85 % contre 88 %), trop petit pour être sûr. Pour mobile money, l'écart entre femmes et hommes va donc surtout avec l'écart de téléphone. Pour la banque, l'écart reste à confirmer : 8 points de moins pour les femmes ici, entre personnes comparables, mais aucun écart dans l'enquête Findex 2024.
 - Le nord est le plus en retard : 42 % des adultes n'y ont ni banque ni mobile money, contre 17 % ailleurs.
 - Le plus grand écart s'observe selon les études : 45 % des adultes qui ne sont pas allés à l'école n'ont ni banque ni mobile money, contre 1 % de ceux qui ont fait des études supérieures. Entre personnes comparables, l'écart entre ville et campagne devient trop petit pour être sûr.
 
@@ -16,8 +16,8 @@
 
 **Recommandations :**
 1. Ouvrir un premier compte à ceux qui n'en ont pas. Six sur dix n'ont pas de téléphone à eux : pour eux, commencer par le téléphone. Aux quatre autres, proposer directement mobile money.
-2. Viser d'abord les femmes : deux personnes sans compte sur trois. Tirer au sort les villages servis en premier, pour voir si l'aide marche.
-3. Commencer par le nord (Alibori, Atacora, Borgou, Donga) : 32 % des adultes du pays, mais 53 % de ceux qui n'ont pas de compte.
+2. Viser d'abord les femmes : deux personnes sur trois sans banque ni mobile money. Tirer au sort les villages servis en premier, pour voir si l'aide marche.
+3. Commencer par le nord (Alibori, Atacora, Borgou, Donga) : 32 % des adultes du pays, mais 53 % de ceux qui n'ont ni banque ni mobile money.
 4. Avant de fixer un objectif chiffré, poser les deux questions aux mêmes personnes : « avez-vous un compte ? » et « l'avez-vous utilisé cette année ? ». Citer aussi la microfinance.
 
 **Livrables :** [note d'une page](livrables/Note_inclusion_financiere_Benin_2024.pdf) · [support de présentation](livrables/Benin_inclusion_financiere_2024.pdf) ([PowerPoint](livrables/Benin_inclusion_financiere_2024.pptx)) · [rapport détaillé et méthode](livrables/Rapport_methodologique_inclusion_financiere_Benin_2024.pdf) · [dictionnaire des variables](codebook/dictionnaire_des_variables.csv) · [journal des vérifications](docs/journal_des_controles.md) · [revue critique du questionnaire](docs/revue_critique_questionnaire.md)
@@ -89,6 +89,7 @@ Règles qui changent les chiffres : seul « possède personnellement » compte c
 | Écart femmes et hommes sur mobile money : tous les adultes ; seulement ceux qui ont un téléphone | 16,4 points ; 3,6 points (marge de −9,0 à +1,8) | `tables/04b_ecart_genre_avec_sans_telephone.csv` |
 | Pas de compte mobile money à leur nom, mais quelqu'un du ménage en a un : femmes (hommes) | 20,5 % (7,4 %) | `tables/04_genre_telephone_mobile_money.csv` |
 | Compte bancaire dans une zone sans banque ni microfinance : écart observé, puis entre personnes comparables | −19,4 points ; −12,0 points | `tables/05_effets_profil_egal.csv` |
+| L'autre enquête (Findex) : mobile money en 2017, 2021 et 2024 | 18 %, 37 % et 45 % | `tables/08_findex.csv` |
 | Compte bancaire en 2022, puis en 2024 | 17,8 %, puis 20,9 % : hausse trop petite pour être sûre (marge de −0,9 à +7,2 points) | `tables/06_evolution_2022_2024.csv` |
 
 ## 7. Graphiques
@@ -102,7 +103,7 @@ Règles qui changent les chiffres : seul « possède personnellement » compte c
 
 - **Le téléphone d'abord.** Sans téléphone à leur nom, seulement 4 % des femmes ont mobile money. Avec un téléphone, 85 %, contre 88 % des hommes. Un calcul simple : si les femmes avaient autant de téléphones que les hommes, l'écart passerait de 16 à 3 points. Environ 13 des 16 points vont donc avec l'écart de téléphone. C'est un calcul de répartition, pas la preuve d'une cause.
 - **Prudence quand on « tient compte du téléphone ».** Entre personnes comparables et à téléphone égal, l'écart entre femmes et hommes n'est plus que de 3,9 points (marge de −8,7 à +1,0), trop petit pour être sûr. Mais le téléphone est une étape pour avoir mobile money (le compte est lié à la puce), pas un simple détail : en tenir compte montre où se trouve l'écart, pas sa cause.
-- **Pour la banque, l'écart entre femmes et hommes reste net.** Entre personnes comparables, les femmes ont 7,7 points de moins de chances d'avoir un compte bancaire (marge de −13,3 à −2,1).
+- **Pour la banque, l'écart entre femmes et hommes reste à confirmer.** Ici, entre personnes comparables, les femmes ont 7,7 points de moins de chances d'avoir un compte bancaire (marge de −13,3 à −2,1). Mais Findex trouve la même part chez les femmes et les hommes en 2024 (20 % et 20 %), alors qu'il trouvait un écart en 2021 (18 % et 31 %) : `tables/08_findex.csv`.
 - **Ville et campagne.** À la campagne, 12,6 points de moins ont mobile money qu'en ville. Entre personnes comparables, il reste 4,3 points (marge de −10,1 à +1,5) : trop petit pour être sûr, mais pas forcément zéro. L'écart se réduit quand on tient compte des études, du métier et du département. Findex ne trouve que 2 points d'écart : ce résultat reste fragile.
 - **Moins de comptes bancaires loin des agences.** Là où il n'y a ni banque ni microfinance dans la zone, 12 points de moins ont un compte bancaire, même entre personnes comparables. Mais les agences s'installent aussi là où sont déjà les clients : on ne sait pas dans quel sens va le lien.
 - Ce sont des liens, pas des causes : les personnes comparées se ressemblent sur ce qui est mesuré, pas sur tout.
@@ -116,7 +117,7 @@ Voir le haut de la page et la [note](livrables/Note_inclusion_financiere_Benin_2
 - Une autre enquête (Findex) trouve beaucoup moins de comptes mobile money : le niveau exact reste incertain.
 - L'enquête dit qui a un compte, pas qui s'en sert ; un compte de microfinance n'est pas clairement compté comme « compte bancaire ».
 - Des liens, pas des causes.
-- Départements : 64 à 176 personnes interrogées chacun, marges d'erreur larges. Avec douze comparaisons (correction de Holm), seul l'Atacora (54 %) est nettement au-dessus du reste du pays. L'Alibori (37 %) l'est probablement. Pour le Borgou (44 %) et le Mono (38 %), trop peu de villages ont été visités pour l'affirmer. Les quatre départements du nord réunis comptent 42 % d'adultes sans banque ni mobile money (de 34 % à 50 %), contre 17 % ailleurs ; ce groupe a été formé après lecture des résultats.
+- Départements : 64 à 176 personnes interrogées chacun, marges d'erreur larges. Avec douze comparaisons (correction de Holm), seul l'Atacora (54 %) est nettement au-dessus du reste du pays. Le Borgou (44 %), le Mono (38 %) et l'Alibori (37 %) le sont peut-être aussi, mais les résultats varient trop d'un village à l'autre pour l'affirmer. Les quatre départements du nord réunis comptent 42 % d'adultes sans banque ni mobile money (de 34 % à 50 %), contre 17 % ailleurs ; ce groupe a été formé après lecture des résultats.
 - Le village de chaque personne est reconstitué, pas fourni : c'est cohérent avec le plan publié, mais cela reste une reconstitution.
 - La question sur mobile money n'a pas été posée en 2022 : pas d'évolution possible.
 
@@ -129,6 +130,7 @@ scripts/get_data.py            téléchargement et empreintes
 scripts/prepare.py             recodage, groupes par village, vérifications, dictionnaire
 scripts/survey.py              calculs (Taylor, jackknife)
 scripts/analysis.py            tables et chiffres clés
+scripts/findex.py              chiffres de l'autre enquête (API de la Banque mondiale)
 scripts/figures.py             graphiques
 scripts/check_variance.py      deuxième vérification des marges d'erreur
 scripts/build_deliverables.py  support, note, rapport, journal, revue du questionnaire

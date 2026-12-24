@@ -1,0 +1,41 @@
+mesure,groupe,annee,pct,indicateur
+"Au moins un compte (banque, microfinance ou mobile money)",Ensemble,2011,10.5,account.t.d
+"Au moins un compte (banque, microfinance ou mobile money)",Ensemble,2014,16.6,account.t.d
+"Au moins un compte (banque, microfinance ou mobile money)",Ensemble,2017,38.5,account.t.d
+"Au moins un compte (banque, microfinance ou mobile money)",Ensemble,2021,48.6,account.t.d
+"Au moins un compte (banque, microfinance ou mobile money)",Ensemble,2024,51.8,account.t.d
+"Au moins un compte (banque, microfinance ou mobile money)",Femmes,2011,9.8,account.t.d.1
+"Au moins un compte (banque, microfinance ou mobile money)",Femmes,2014,13.6,account.t.d.1
+"Au moins un compte (banque, microfinance ou mobile money)",Femmes,2017,28.6,account.t.d.1
+"Au moins un compte (banque, microfinance ou mobile money)",Femmes,2021,39.8,account.t.d.1
+"Au moins un compte (banque, microfinance ou mobile money)",Femmes,2024,49.1,account.t.d.1
+"Au moins un compte (banque, microfinance ou mobile money)",Hommes,2011,11.2,account.t.d.2
+"Au moins un compte (banque, microfinance ou mobile money)",Hommes,2014,19.8,account.t.d.2
+"Au moins un compte (banque, microfinance ou mobile money)",Hommes,2017,48.6,account.t.d.2
+"Au moins un compte (banque, microfinance ou mobile money)",Hommes,2021,58.2,account.t.d.2
+"Au moins un compte (banque, microfinance ou mobile money)",Hommes,2024,55.0,account.t.d.2
+Compte dans une banque ou une institution semblable (microfinance comprise),Ensemble,2011,10.5,fiaccount.t.d
+Compte dans une banque ou une institution semblable (microfinance comprise),Ensemble,2014,16.0,fiaccount.t.d
+Compte dans une banque ou une institution semblable (microfinance comprise),Ensemble,2017,31.9,fiaccount.t.d
+Compte dans une banque ou une institution semblable (microfinance comprise),Ensemble,2021,23.8,fiaccount.t.d
+Compte dans une banque ou une institution semblable (microfinance comprise),Ensemble,2024,19.9,fiaccount.t.d
+Compte dans une banque ou une institution semblable (microfinance comprise),Femmes,2011,9.8,fiaccount.t.d.1
+Compte dans une banque ou une institution semblable (microfinance comprise),Femmes,2014,12.9,fiaccount.t.d.1
+Compte dans une banque ou une institution semblable (microfinance comprise),Femmes,2017,22.9,fiaccount.t.d.1
+Compte dans une banque ou une institution semblable (microfinance comprise),Femmes,2021,17.5,fiaccount.t.d.1
+Compte dans une banque ou une institution semblable (microfinance comprise),Femmes,2024,19.9,fiaccount.t.d.1
+Compte dans une banque ou une institution semblable (microfinance comprise),Hommes,2011,11.2,fiaccount.t.d.2
+Compte dans une banque ou une institution semblable (microfinance comprise),Hommes,2014,19.2,fiaccount.t.d.2
+Compte dans une banque ou une institution semblable (microfinance comprise),Hommes,2017,41.1,fiaccount.t.d.2
+Compte dans une banque ou une institution semblable (microfinance comprise),Hommes,2021,30.6,fiaccount.t.d.2
+Compte dans une banque ou une institution semblable (microfinance comprise),Hommes,2024,19.9,fiaccount.t.d.2
+Compte mobile money utilisé dans l'année,Ensemble,2014,2.0,mobileaccount.t.d
+Compte mobile money utilisé dans l'année,Ensemble,2017,18.1,mobileaccount.t.d
+Compte mobile money utilisé dans l'année,Ensemble,2021,36.7,mobileaccount.t.d
+Compte mobile money utilisé dans l'année,Ensemble,2024,44.9,mobileaccount.t.d
+Compte mobile money utilisé dans l'année,Femmes,2017,11.7,mobileaccount.t.d.1
+Compte mobile money utilisé dans l'année,Femmes,2021,29.6,mobileaccount.t.d.1
+Compte mobile money utilisé dans l'année,Femmes,2024,40.1,mobileaccount.t.d.1
+Compte mobile money utilisé dans l'année,Hommes,2017,24.6,mobileaccount.t.d.2
+Compte mobile money utilisé dans l'année,Hommes,2021,44.3,mobileaccount.t.d.2
+Compte mobile money utilisé dans l'année,Hommes,2024,50.3,mobileaccount.t.d.2
